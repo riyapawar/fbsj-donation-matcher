@@ -1,0 +1,77 @@
+# FBSJ Donation Matcher
+
+Phase two of the Food Bank of South Jersey project. Phase one, "Fred", collected
+donation details from donors. This tool takes a donation and suggests the 3–5 member
+agencies best able to take it, showing why each one ranked and why every other agency
+was excluded. It's advisory only: the sourcing team makes the call.
+
+See `CLAUDE.md` for the spec and `docs/` for the brief and the partner meeting notes.
+
+## How it works
+
+```
+donation ──► hard filters ──► weighted score ──► top k + reasons
+             (matcher/filters.py)  (matcher/scoring.py)  (matcher/recommend.py)
+```
+
+- **Hard filters** reject an agency and record every reason. Rules: declines the
+  category; not open before the shelf life runs out; (perishables) no distribution
+  day before it spoils; not enough refrigerated or dry pallet space; pallets with no
+  dock/liftgate on either side; 54 ft trailer with no dock. Plus staff-set filters:
+  skip recent deliveries, require fridge/dock/truck, limit counties, exclude agencies.
+- **Soft score** is a weight-normalized sum of five 0–1 factors: distance, strategic
+  priority area (Salem), equity (days since last FBSJ delivery), delivery burden
+  (FBSJ must deliver to an agency with no truck), and capacity fit (lbs per person
+  served). Weights live in `DEFAULT_WEIGHTS` and are sliders in the UI.
+- **The LLM** (`matcher/llm.py`) never ranks. It only (1) turns a free-text
+  description into form fields that staff then confirm, (2) rewrites the template
+  reasons in plain English, falling back to the template if its output doesn't match
+  the picks, and (3) turns "skip anyone we delivered to this week" into changes to
+  the filters and weights, which are validated before the matcher reruns.
+  Emails and phone numbers are stripped before any text is sent. Names can't be
+  detected reliably, so the UI tells staff not to type them.
+
+## Run
+
+```bash
+python -m venv .venv && .venv/Scripts/pip install -e . pytest   # or: uv sync
+cp .env.example .env    # optional: add ANTHROPIC_API_KEY for the chat features
+.venv/Scripts/python -m pytest
+.venv/Scripts/python eval/run_eval.py
+.venv/Scripts/streamlit run app.py
+```
+
+Without an API key the app still works: you fill in the form, the reasons come from
+the templates, and you adjust with the sidebar controls.
+
+## Data: all synthetic for now
+
+`data/make_synthetic.py` generates 28 made-up agencies at real ZIPs in FBSJ's four
+counties, plus 80 past donations. In the past donations, the "chosen" agency comes
+from a simulated staffer, a different heuristic from the scorer. **So hit@k
+here only shows the pipeline runs end to end. It is not a measure of quality.**
+When Ashley's agency spreadsheet arrives, map its columns onto `Agency` in
+`matcher/schemas.py`, then regenerate `agencies.csv` from it.
+
+## Eval (synthetic, default weights)
+
+```
+hit@3: 63.7%   hit@5: 81.2%
+#1 picks by county: Salem 64, Camden 13, Gloucester 2, Burlington 1 (of 80)
+```
+
+The eval replays donations in date order and updates each agency's last-delivery
+date as it goes. Without that, the equity factor never sees that an agency was just
+served, and one agency got 59% of #1 picks.
+
+**Open question for FBSJ:** the default Salem weight (0.20) puts a Salem agency at #1
+in 80% of cases, though only 5 of 28 agencies are in Salem. At 0.10 it's 40%. How hard
+to push Salem is a policy decision. Run
+`python eval/run_eval.py --weights strategic_priority=0.1` to compare.
+
+## Known gaps
+- `docs/scoping_doc.md` is a placeholder. The team's scoping doc wasn't available.
+- ZIP distances are straight-line between approximate centroids (`matcher/geo.py`),
+  not drive time.
+- `accepts_categories` and `deliveries_per_month` are stored but not scored yet.
+- The LLM paths are covered by tests with a fake client, but not yet run against the live API.
