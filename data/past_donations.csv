@@ -1,0 +1,81 @@
+location_zip,food_category,perishable,shelf_life_days,quantity_lbs,pallets,condition,has_inspection_report,requires_54ft_trailer,donor_has_liftgate,donor_can_deliver,available_date,reason_for_donation,notes,chosen_agency_id
+08060,dairy,True,10,2270.0,2,good,True,False,True,False,2026-11-04,short-dated,,AG022
+08108,mixed,False,56,1460.0,0,good,True,False,False,False,2026-11-09,store reset,,AG027
+08015,mixed,False,167,740.0,3,good,True,False,True,False,2026-11-05,store reset,,AG021
+08009,protein,True,7,720.0,1,good,False,False,True,False,2026-11-10,overstock near sell-by,,AG027
+08060,shelf_stable,False,406,6820.0,3,good,True,False,False,False,2026-11-12,label misprint,,AG025
+08085,shelf_stable,False,406,5030.0,2,good,False,False,False,False,2026-11-21,label misprint,,AG027
+08108,dairy,True,10,620.0,1,good,False,False,True,True,2026-11-08,short-dated,,AG027
+08104,mixed,False,101,2070.0,0,good,True,False,True,False,2026-11-13,store reset,,AG027
+08028,mixed,False,132,660.0,0,good,True,False,False,False,2026-11-16,store reset,,AG028
+08030,shelf_stable,False,465,6750.0,3,good,True,False,False,True,2026-11-21,label misprint,,AG027
+08312,shelf_stable,False,342,5610.0,7,good,True,False,True,False,2026-11-06,label misprint,,AG027
+08021,protein,True,5,2740.0,1,good,True,False,False,False,2026-11-28,overstock near sell-by,,AG022
+08104,dairy,True,12,1350.0,0,good,True,False,True,False,2026-11-29,short-dated,,AG027
+08070,shelf_stable,False,509,1510.0,1,good,False,False,True,False,2026-11-29,label misprint,,AG026
+08060,shelf_stable,False,510,6960.0,5,good,True,False,True,False,2026-11-06,label misprint,,AG027
+08096,protein,True,5,900.0,1,good,False,False,False,False,2026-11-09,overstock near sell-by,,AG008
+08030,dairy,True,9,2000.0,1,good,False,False,False,False,2026-11-20,short-dated,,AG007
+08015,produce,True,2,4240.0,4,good,False,False,True,False,2026-11-25,"rejected load, did not meet retailer spec",,AG007
+08028,mixed,False,119,500.0,1,good,False,False,False,True,2026-11-18,store reset,,AG016
+08081,shelf_stable,False,394,7210.0,4,good,True,False,True,True,2026-11-12,label misprint,,AG009
+08103,produce,True,3,3150.0,2,good,True,False,True,False,2026-11-23,"rejected load, did not meet retailer spec",,AG001
+08046,produce,True,4,1540.0,1,good,True,False,False,True,2026-11-23,"rejected load, did not meet retailer spec",,AG008
+08098,mixed,False,82,600.0,3,good,True,False,True,False,2026-11-22,store reset,,AG027
+08069,protein,True,8,2950.0,1,good,False,False,False,True,2026-11-26,overstock near sell-by,,AG025
+08081,produce,True,4,2380.0,2,good,True,False,False,False,2026-11-24,"rejected load, did not meet retailer spec",,AG007
+08060,protein,True,9,950.0,2,good,False,False,False,True,2026-11-20,overstock near sell-by,,AG027
+08318,shelf_stable,False,192,11110.0,3,good,True,False,True,False,2026-11-05,label misprint,,AG027
+08016,mixed,False,174,1250.0,2,good,True,False,False,False,2026-11-16,store reset,,AG027
+08312,protein,True,5,670.0,1,good,False,False,False,True,2026-11-11,overstock near sell-by,,AG027
+08030,protein,True,9,1480.0,2,good,False,False,True,True,2026-11-27,overstock near sell-by,,AG007
+08030,dairy,True,4,1700.0,1,good,True,False,False,False,2026-11-07,short-dated,,AG007
+08015,produce,True,3,3200.0,3,good,True,False,True,True,2026-11-14,"rejected load, did not meet retailer spec",,AG007
+08012,dairy,True,10,1460.0,2,good,False,False,True,False,2026-11-15,short-dated,,AG027
+08104,mixed,False,127,1000.0,2,good,True,False,True,False,2026-11-14,store reset,,AG001
+08016,produce,True,2,4430.0,1,good,True,False,False,False,2026-11-19,"rejected load, did not meet retailer spec",,AG025
+08105,dairy,True,5,970.0,1,good,True,False,False,True,2026-11-07,short-dated,,AG025
+08046,dairy,True,8,2200.0,2,good,True,False,False,True,2026-11-24,short-dated,,AG022
+08312,protein,True,8,3000.0,1,good,False,False,False,True,2026-11-08,overstock near sell-by,,AG016
+08098,protein,True,6,1950.0,1,good,False,False,True,False,2026-11-05,overstock near sell-by,,AG027
+08028,mixed,False,93,2000.0,1,good,False,False,False,False,2026-11-02,store reset,,AG016
+08079,protein,True,10,2950.0,2,good,True,False,False,False,2026-11-26,overstock near sell-by,,AG027
+08105,protein,True,7,630.0,2,good,False,False,False,False,2026-11-16,overstock near sell-by,,AG027
+08105,dairy,True,8,1150.0,1,good,True,False,False,True,2026-11-08,short-dated,,AG027
+08103,shelf_stable,False,99,9960.0,4,good,False,False,False,True,2026-11-06,label misprint,,AG027
+08081,dairy,True,10,350.0,1,good,True,False,True,False,2026-11-27,short-dated,,AG010
+08046,dairy,True,7,1500.0,2,good,True,False,False,False,2026-11-15,short-dated,,AG022
+08102,mixed,False,135,2260.0,2,good,False,False,False,False,2026-11-07,store reset,,AG027
+08066,produce,True,6,4990.0,2,soft,True,False,True,False,2026-11-09,"rejected load, did not meet retailer spec",,AG007
+08028,protein,True,4,2950.0,2,good,True,False,False,False,2026-11-07,overstock near sell-by,,AG016
+08016,dairy,True,8,1830.0,1,good,True,False,True,False,2026-11-06,short-dated,,AG022
+08030,protein,True,10,750.0,2,good,False,False,True,True,2026-11-05,overstock near sell-by,,AG007
+08016,dairy,True,7,1330.0,2,good,True,False,False,False,2026-11-23,short-dated,,AG027
+08066,shelf_stable,False,211,11160.0,5,good,False,False,True,False,2026-11-04,label misprint,,AG007
+08110,shelf_stable,False,251,3950.0,6,good,True,True,True,True,2026-11-02,label misprint,,AG016
+08054,produce,True,5,2590.0,1,good,True,False,False,True,2026-11-10,"rejected load, did not meet retailer spec",,AG007
+08012,produce,True,5,3080.0,3,good,False,False,False,True,2026-11-04,"rejected load, did not meet retailer spec",,AG025
+08030,protein,True,5,2630.0,2,good,True,False,True,False,2026-11-22,overstock near sell-by,,AG027
+08046,mixed,False,127,690.0,2,good,False,False,True,False,2026-11-23,store reset,,AG028
+08105,dairy,True,8,1240.0,2,good,True,False,False,True,2026-11-24,short-dated,,AG027
+08028,mixed,False,35,1460.0,2,good,False,False,True,True,2026-11-10,store reset,,AG002
+08030,produce,True,7,3040.0,1,good,True,False,False,False,2026-11-24,"rejected load, did not meet retailer spec",,AG007
+08505,dairy,True,3,2310.0,2,good,False,False,True,True,2026-11-27,short-dated,,AG021
+08066,shelf_stable,False,134,10590.0,8,good,False,False,False,True,2026-11-05,label misprint,,AG007
+08079,dairy,True,6,470.0,1,good,True,False,True,False,2026-11-27,short-dated,,AG024
+08085,protein,True,5,850.0,1,good,True,False,False,False,2026-11-29,overstock near sell-by,,AG025
+08098,produce,True,2,1900.0,1,soft,True,False,False,True,2026-11-08,"rejected load, did not meet retailer spec",,AG001
+08028,dairy,True,5,300.0,1,good,True,False,True,False,2026-11-24,short-dated,,AG027
+08069,protein,True,6,2900.0,2,good,False,False,True,False,2026-11-10,overstock near sell-by,,AG001
+08110,protein,True,10,740.0,2,good,True,False,False,True,2026-11-28,overstock near sell-by,,AG001
+08009,dairy,True,9,1970.0,0,good,False,False,True,True,2026-11-22,short-dated,,AG008
+08103,dairy,True,9,500.0,2,good,False,False,True,True,2026-11-15,short-dated,,AG027
+08015,shelf_stable,False,125,10540.0,3,good,True,False,False,False,2026-11-09,label misprint,,AG022
+08103,mixed,False,157,2490.0,0,good,False,False,True,False,2026-11-21,store reset,,AG007
+08009,protein,True,8,2450.0,1,good,True,False,False,False,2026-11-10,overstock near sell-by,,AG007
+08105,dairy,True,7,1180.0,1,good,True,False,True,True,2026-11-05,short-dated,,AG001
+08079,shelf_stable,False,288,4420.0,1,good,False,False,True,False,2026-11-29,label misprint,,AG027
+08060,mixed,False,91,1800.0,0,good,False,False,True,False,2026-11-24,store reset,,AG009
+08505,produce,True,3,2320.0,2,good,False,False,False,False,2026-11-02,"rejected load, did not meet retailer spec",,AG007
+08102,dairy,True,6,580.0,1,good,True,False,True,True,2026-11-02,short-dated,,AG001
+08009,produce,True,6,2190.0,2,good,False,False,False,False,2026-11-07,"rejected load, did not meet retailer spec",,AG007

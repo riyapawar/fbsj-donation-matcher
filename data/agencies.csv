@@ -1,0 +1,29 @@
+agency_id,name,county,zip,days_open,distribution_days,has_truck,has_loading_dock,has_liftgate,refrigerated_storage_pallets,dry_storage_pallets,people_served_per_distribution,volunteers,last_fbsj_delivery_date,deliveries_per_month,accepts_categories,declines_categories,strategic_priority_area
+AG001,Camden Community Pantry (synthetic),Camden,08102,Mon;Thu;Sun,Mon,True,True,False,4,7,750,15,2026-09-24,7,,,False
+AG002,Camden Mobile Pantry (synthetic),Camden,08103,Mon;Tue;Wed;Sat,Sat;Mon,False,False,False,0,3,400,9,2026-09-18,5,,,False
+AG003,Camden Community Pantry (synthetic),Camden,08104,Tue;Wed,Wed,False,False,False,0,1,80,28,2026-09-24,1,,produce;dairy,False
+AG004,East Camden Family Resource Center (synthetic),Camden,08105,Tue;Wed;Sun,Tue,True,False,True,0,4,80,16,2026-10-06,1,,,False
+AG005,Pennsauken Family Resource Center (synthetic),Camden,08110,Tue;Wed;Thu;Fri;Sat,Tue;Fri,True,False,False,0,3,150,7,2026-09-20,6,,produce;dairy,False
+AG006,Collingswood Church Food Ministry (synthetic),Camden,08108,Mon;Tue;Sat,Sat,False,False,False,0,2,150,34,,1,,dairy,False
+AG007,Gloucester City Soup Kitchen (synthetic),Camden,08030,Tue;Thu;Fri;Sun,Thu;Sun,True,True,False,5,10,750,37,2026-09-25,2,,,False
+AG008,Lindenwold Mobile Pantry (synthetic),Camden,08021,Wed;Thu;Fri,Fri,False,False,True,2,2,250,9,2026-10-05,7,,,False
+AG009,Berlin Family Resource Center (synthetic),Camden,08009,Tue;Wed;Sat;Sun,Sat;Sun,False,False,False,1,4,150,23,2026-10-18,7,,,False
+AG010,Sicklerville Family Resource Center (synthetic),Camden,08081,Mon;Tue;Wed;Thu;Fri,Tue;Thu,True,False,False,2,2,150,39,2026-10-19,7,,produce,False
+AG011,Blackwood Soup Kitchen (synthetic),Camden,08012,Tue;Wed;Fri,Fri,False,False,False,2,3,80,16,2026-10-09,7,,produce,False
+AG012,Woodbury Community Pantry (synthetic),Gloucester,08096,Mon;Tue,Mon,True,True,False,0,1,250,40,2026-10-04,3,,dairy,False
+AG013,Glassboro Family Resource Center (synthetic),Gloucester,08028,Mon;Wed;Fri,Wed,True,False,False,0,1,400,24,2026-10-25,4,,produce,False
+AG014,Paulsboro Soup Kitchen (synthetic),Gloucester,08066,Wed;Sat;Sun,Wed,False,False,False,2,3,400,4,2026-10-21,1,,,False
+AG015,Williamstown Church Food Ministry (synthetic),Gloucester,08094,Wed;Fri,Fri,False,False,False,0,4,80,35,,1,,dairy,False
+AG016,Clayton Mobile Pantry (synthetic),Gloucester,08312,Wed;Thu,Wed,True,True,False,4,7,450,5,,7,,produce,False
+AG017,Swedesboro Mobile Pantry (synthetic),Gloucester,08085,Tue;Fri;Sun,Sun,True,False,False,1,1,150,6,2026-10-13,2,,produce,False
+AG018,Willingboro Community Pantry (synthetic),Burlington,08046,Tue;Wed;Sun,Sun,True,False,False,0,1,80,14,2026-10-30,4,,,False
+AG019,Burlington Soup Kitchen (synthetic),Burlington,08016,Mon;Wed;Thu;Sat;Sun,Thu;Wed,False,False,False,0,3,250,9,2026-09-28,5,,produce,False
+AG020,Mount Holly Family Resource Center (synthetic),Burlington,08060,Mon;Thu;Fri;Sat;Sun,Mon;Thu,False,False,False,0,3,150,27,2026-10-29,1,,dairy,False
+AG021,Browns Mills Church Food Ministry (synthetic),Burlington,08015,Wed;Thu;Fri;Sat;Sun,Thu;Fri,False,False,False,2,4,250,34,2026-10-23,3,,produce,False
+AG022,Mount Laurel Community Pantry (synthetic),Burlington,08054,Mon;Thu;Fri,Mon,True,True,True,4,10,450,9,2026-10-21,1,,produce,False
+AG023,Bordentown Community Pantry (synthetic),Burlington,08505,Mon;Tue;Fri,Tue,False,False,False,1,1,400,6,2026-10-03,3,,,False
+AG024,Salem Soup Kitchen (synthetic),Salem,08079,Mon;Tue;Fri;Sun,Mon;Sun,False,False,False,2,3,80,30,2026-09-27,5,,,True
+AG025,Penns Grove Family Resource Center (synthetic),Salem,08069,Mon;Thu;Sat,Thu,True,True,False,4,9,750,17,2026-10-11,1,,,True
+AG026,Pennsville Mobile Pantry (synthetic),Salem,08070,Mon;Tue;Wed;Thu;Fri,Wed;Tue,True,True,False,0,1,150,19,2026-09-20,7,,,True
+AG027,Woodstown Community Pantry (synthetic),Salem,08098,Tue;Fri,Fri,True,True,True,2,9,240,7,2026-09-25,6,,produce,True
+AG028,Elmer Community Pantry (synthetic),Salem,08318,Wed;Thu;Sat,Wed,False,False,False,0,4,80,34,2026-10-10,3,,,True
