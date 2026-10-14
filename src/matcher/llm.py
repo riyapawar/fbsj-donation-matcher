@@ -4,7 +4,8 @@
 2. explain_picks: rephrase the already-ranked picks into plain English
 3. interpret_adjustment: staff request -> changes to Constraints / weights
 
-It never ranks. Every output goes back through pydantic validation, and
+It never ranks. Responses use structured outputs (a JSON schema the API
+enforces), every result goes back through validation here, and
 explain_picks falls back to the template reasons if anything looks off.
 Emails and phone numbers are scrubbed before any text leaves the machine.
 """
@@ -50,56 +51,66 @@ def _model() -> str:
     return os.environ.get("MATCHER_MODEL") or DEFAULT_MODEL
 
 
-def _call_tool(client, system: str, user: str, tool: dict, max_tokens: int = 1024) -> dict:
+def _call_json(client, system: str, user: str, schema: dict, max_tokens: int = 4096) -> dict:
+    """One request whose reply is JSON matching `schema` (structured outputs).
+    Effort is low: these are small extraction tasks, not hard reasoning."""
     resp = client.messages.create(
         model=_model(),
         max_tokens=max_tokens,
         system=system,
-        tools=[tool],
-        tool_choice={"type": "tool", "name": tool["name"]},
+        output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}},
         messages=[{"role": "user", "content": user}],
     )
-    for block in resp.content:
-        if getattr(block, "type", None) == "tool_use":
-            return dict(block.input)
-    raise RuntimeError("Model did not call the tool")
+    if resp.stop_reason == "refusal":
+        raise RuntimeError("Model declined the request")
+    if resp.stop_reason == "max_tokens":
+        raise RuntimeError("Model response was cut off")
+    text = "".join(b.text for b in resp.content if getattr(b, "type", None) == "text")
+    return json.loads(text)
 
-
-# 1. Parse ----------------------------------------------------------------------
 
 def _nullable(t: str, **extra) -> dict:
     return {"type": [t, "null"], **extra}
 
 
-PARSE_TOOL = {
-    "name": "record_donation",
-    "description": "Record the logistics fields of a food donation. Use null for anything not stated.",
-    "input_schema": {
+def _nullable_enum(values) -> dict:
+    return {"anyOf": [{"type": "string", "enum": list(values)}, {"type": "null"}]}
+
+
+def _object(properties: dict) -> dict:
+    # Structured outputs: every property listed as required, nothing extra
+    # allowed. "Not stated" / "no change" is expressed as null.
+    return {
         "type": "object",
-        "properties": {
-            "location_zip": _nullable("string", description="5-digit ZIP where the food is"),
-            "food_category": {"type": ["string", "null"], "enum": [*FOOD_CATEGORIES, None]},
-            "perishable": _nullable("boolean"),
-            "shelf_life_days": _nullable("integer", description="Days until it must be distributed"),
-            "quantity_lbs": _nullable("number", description="Total weight in pounds"),
-            "pallets": _nullable("integer"),
-            "condition": {"type": ["string", "null"], "enum": ["good", "soft", "damaged", None]},
-            "has_inspection_report": _nullable("boolean"),
-            "requires_54ft_trailer": _nullable("boolean"),
-            "donor_has_liftgate": _nullable("boolean"),
-            "donor_can_deliver": _nullable("boolean"),
-            "available_date": _nullable("string", description="YYYY-MM-DD"),
-            "reason_for_donation": _nullable("string"),
-            "notes": _nullable("string", description="Other logistics details. Never names or contact info."),
-        },
-        "required": list(Donation.model_fields),
-    },
-}
+        "properties": properties,
+        "required": list(properties),
+        "additionalProperties": False,
+    }
+
+
+# 1. Parse ----------------------------------------------------------------------
+
+PARSE_SCHEMA = _object({
+    "location_zip": _nullable("string", description="5-digit ZIP where the food is"),
+    "food_category": _nullable_enum(FOOD_CATEGORIES),
+    "perishable": _nullable("boolean"),
+    "shelf_life_days": _nullable("integer", description="Days until it must be distributed"),
+    "quantity_lbs": _nullable("number", description="Total weight in pounds"),
+    "pallets": _nullable("integer"),
+    "condition": _nullable_enum(["good", "soft", "damaged"]),
+    "has_inspection_report": _nullable("boolean"),
+    "requires_54ft_trailer": _nullable("boolean"),
+    "donor_has_liftgate": _nullable("boolean"),
+    "donor_can_deliver": _nullable("boolean"),
+    "available_date": _nullable("string", description="YYYY-MM-DD"),
+    "reason_for_donation": _nullable("string"),
+    "notes": _nullable("string", description="Other logistics details. Never names or contact info."),
+})
 
 PARSE_SYSTEM = (
     "You extract logistics fields from a food bank staffer's description of an incoming donation. "
     "Only record what is stated or directly implied (e.g. 'fresh chicken' is protein and perishable). "
-    "Do not guess numbers. Convert relative dates using today's date. "
+    "Use null for anything not stated. Do not guess numbers. Convert relative dates using today's date. "
     "Never put people's names, phone numbers, or emails in any field."
 )
 
@@ -108,8 +119,8 @@ def parse_donation(text: str, client, today: date | None = None) -> tuple[dict[s
     """Returns (fields that were found, names of required fields still missing).
     The UI shows the result in an editable form; staff confirm before matching."""
     today = today or date.today()
-    raw = _call_tool(
-        client, PARSE_SYSTEM, f"Today is {today:%A %Y-%m-%d}.\n\nDonation:\n{scrub(text)}", PARSE_TOOL
+    raw = _call_json(
+        client, PARSE_SYSTEM, f"Today is {today:%A %Y-%m-%d}.\n\nDonation:\n{scrub(text)}", PARSE_SCHEMA
     )
     found = {k: v for k, v in raw.items() if k in Donation.model_fields and v is not None}
     for k in ("notes", "reason_for_donation"):
@@ -122,24 +133,12 @@ def parse_donation(text: str, client, today: date | None = None) -> tuple[dict[s
 
 # 2. Explain --------------------------------------------------------------------
 
-EXPLAIN_TOOL = {
-    "name": "write_reasons",
-    "description": "One plain-English sentence per agency explaining why it was recommended.",
-    "input_schema": {
-        "type": "object",
-        "properties": {
-            "reasons": {
-                "type": "array",
-                "items": {
-                    "type": "object",
-                    "properties": {"agency_id": {"type": "string"}, "reason": {"type": "string"}},
-                    "required": ["agency_id", "reason"],
-                },
-            }
-        },
-        "required": ["reasons"],
-    },
-}
+EXPLAIN_SCHEMA = _object({
+    "reasons": {
+        "type": "array",
+        "items": _object({"agency_id": {"type": "string"}, "reason": {"type": "string"}}),
+    }
+})
 
 EXPLAIN_SYSTEM = (
     "You write short reasons for a food bank sourcing team. The ranking is already decided by a "
@@ -171,7 +170,7 @@ def explain_picks(rec: Recommendation, donation: Donation, client) -> dict[str, 
         ],
     }
     try:
-        out = _call_tool(client, EXPLAIN_SYSTEM, json.dumps(facts), EXPLAIN_TOOL)
+        out = _call_json(client, EXPLAIN_SYSTEM, json.dumps(facts), EXPLAIN_SCHEMA)
         reasons = {x["agency_id"]: x["reason"].strip() for x in out["reasons"]}
     except Exception:
         return fallback
@@ -182,36 +181,37 @@ def explain_picks(rec: Recommendation, donation: Donation, client) -> dict[str, 
 
 # 3. Adjust ---------------------------------------------------------------------
 
-ADJUST_TOOL = {
-    "name": "adjust_matching",
-    "description": "Change filters and/or weights in response to the staffer's request. Omit anything that should not change.",
-    "input_schema": {
-        "type": "object",
-        "properties": {
-            "skip_delivered_within_days": _nullable("integer", description="Exclude agencies FBSJ delivered to within N days. 'this week' = 7. Use -1 to clear."),
-            "require_refrigeration": {"type": "boolean"},
-            "require_loading_dock": {"type": "boolean"},
-            "require_truck": {"type": "boolean"},
-            "only_counties": {"type": "array", "items": {"type": "string"}, "description": "Empty list clears it."},
-            "exclude_agency_ids": {"type": "array", "items": {"type": "string"}, "description": "Full replacement list of excluded agency ids."},
-            "weights": {
-                "type": "object",
-                "properties": {k: {"type": "number", "minimum": 0} for k in DEFAULT_WEIGHTS},
-                "description": "Only the weights to change. Current values are given.",
-            },
-            "top_k": {"type": "integer", "minimum": 1, "maximum": 10},
-            "summary": {"type": "string", "description": "One short sentence: what you changed."},
-            "unsupported": _nullable("string", description="If part of the request can't be expressed with these controls, say what."),
-        },
-        "required": ["summary"],
-    },
+WEIGHT_MEANINGS = {
+    "distance": "Favor agencies close to the donation",
+    "strategic_priority": "Favor FBSJ's strategic priority area (currently Salem County)",
+    "equity": "Favor agencies that haven't had an FBSJ delivery in a while",
+    "delivery_burden": "Avoid donations FBSJ itself would have to truck to an agency with no truck",
+    "capacity_fit": "Favor agencies whose people-served matches the donation size",
 }
+
+ADJUST_SCHEMA = _object({
+    "skip_delivered_within_days": _nullable(
+        "integer", description="Exclude agencies FBSJ delivered to within N days ('this week' = 7). -1 clears it. null = no change."),
+    "require_refrigeration": _nullable("boolean", description="null = no change"),
+    "require_loading_dock": _nullable("boolean", description="null = no change"),
+    "require_truck": _nullable("boolean", description="null = no change"),
+    "only_counties": {"type": ["array", "null"], "items": {"type": "string"},
+                      "description": "Full replacement list; [] clears it; null = no change."},
+    "exclude_agency_ids": {"type": ["array", "null"], "items": {"type": "string"},
+                           "description": "Full replacement list of excluded agency ids; null = no change."},
+    "weights": _object({k: _nullable("number", description=f"{WEIGHT_MEANINGS[k]}. New weight >= 0; null = no change")
+                        for k in DEFAULT_WEIGHTS}),
+    "top_k": _nullable("integer", description="How many agencies to show, 1-10; null = no change"),
+    "summary": {"type": "string", "description": "One short sentence: what you changed."},
+    "unsupported": _nullable("string", description="If part of the request can't be expressed with these controls, say what."),
+})
 
 ADJUST_SYSTEM = (
     "You translate a food bank staffer's request into changes to a matching tool's filters and weights. "
-    "You cannot rank agencies yourself, only change the controls. Weights are relative "
-    "(they get normalized), so 'prioritize X more' means raise X, e.g. double it. "
-    "If the request can't be expressed with the controls, change nothing and explain in 'unsupported'."
+    "You cannot rank agencies yourself, only change the controls. Use null for anything that should "
+    "not change. Weights are relative (they get normalized), so 'prioritize X more' means raise X, "
+    "e.g. double it. If the request can't be expressed with the controls, change nothing and explain "
+    "in 'unsupported'."
 )
 
 
@@ -228,14 +228,15 @@ def interpret_adjustment(
     context = {
         "current_constraints": constraints.model_dump(),
         "current_weights": weights,
+        "weight_meanings": WEIGHT_MEANINGS,
         "current_top_k": top_k,
         "agencies": [{"agency_id": a.agency_id, "name": a.name, "county": a.county} for a in agencies],
         "request": scrub(request),
     }
-    out = _call_tool(client, ADJUST_SYSTEM, json.dumps(context), ADJUST_TOOL)
+    out = _call_json(client, ADJUST_SYSTEM, json.dumps(context), ADJUST_SCHEMA)
 
-    patch = {k: out[k] for k in Constraints.model_fields if k in out}
-    if patch.get("skip_delivered_within_days") is not None and patch["skip_delivered_within_days"] < 0:
+    patch = {k: out[k] for k in Constraints.model_fields if out.get(k) is not None}
+    if "skip_delivered_within_days" in patch and patch["skip_delivered_within_days"] < 0:
         patch["skip_delivered_within_days"] = None
     known_ids = {a.agency_id for a in agencies}
     if "exclude_agency_ids" in patch:
@@ -243,21 +244,24 @@ def interpret_adjustment(
         if bad:
             raise ValueError(f"Unknown agency id(s): {sorted(bad)}")
     try:
-        new_constraints = constraints.model_copy(update=patch)
-        Constraints.model_validate(new_constraints.model_dump())
+        new_constraints = Constraints.model_validate({**constraints.model_dump(), **patch})
     except ValidationError as e:
         raise ValueError(str(e)) from None
 
     new_weights = dict(weights)
     for k, v in (out.get("weights") or {}).items():
+        if v is None:
+            continue
         if k not in DEFAULT_WEIGHTS or not isinstance(v, (int, float)) or v < 0:
             raise ValueError(f"Bad weight {k}={v!r}")
         new_weights[k] = float(v)
     if sum(new_weights.values()) <= 0:
         raise ValueError("All weights would be zero")
 
-    new_top_k = int(out.get("top_k") or top_k)
-    message = out.get("summary", "").strip()
+    new_top_k = out.get("top_k") or top_k
+    if not 1 <= int(new_top_k) <= 10:
+        raise ValueError(f"top_k {new_top_k} out of range")
+    message = (out.get("summary") or "").strip()
     if out.get("unsupported"):
         message = f"{message} (Couldn't do: {out['unsupported']})".strip()
-    return new_constraints, new_weights, new_top_k, message
+    return new_constraints, new_weights, int(new_top_k), message

@@ -74,4 +74,4 @@ to push Salem is a policy decision. Run
 - ZIP distances are straight-line between approximate centroids (`matcher/geo.py`),
   not drive time.
 - `accepts_categories` and `deliveries_per_month` are stored but not scored yet.
-- The LLM paths are covered by tests with a fake client, but not yet run against the live API.
+- LLM calls use structured outputs (the current Sonnet rejects forced tool use); smoke-tested live on 2026-10-13.

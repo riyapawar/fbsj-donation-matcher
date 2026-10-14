@@ -1,5 +1,6 @@
 """LLM wrapper tests with a fake client: no network, no API key."""
 
+import json
 from datetime import date
 from types import SimpleNamespace
 
@@ -20,7 +21,8 @@ class FakeClient:
 
     def create(self, **kw):
         self.calls.append(kw)
-        return SimpleNamespace(content=[SimpleNamespace(type="tool_use", input=self.tool_input)])
+        text = json.dumps(self.tool_input)
+        return SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text=text)])
 
     @property
     def sent_text(self):
@@ -112,6 +114,35 @@ def test_adjust_clear_skip_with_negative():
 def test_adjust_rejects_invalid_changes(bad):
     with pytest.raises(ValueError):
         llm.interpret_adjustment("x", Constraints(), dict(DEFAULT_WEIGHTS), 5, AGENCIES, FakeClient(bad))
+
+
+def test_adjust_nulls_mean_no_change():
+    fake = FakeClient({"require_truck": None, "only_counties": None,
+                       "weights": {k: None for k in DEFAULT_WEIGHTS}, "top_k": None, "summary": "nothing"})
+    start = Constraints(require_truck=True, only_counties=["Salem"])
+    c, w, k, _ = llm.interpret_adjustment("x", start, dict(DEFAULT_WEIGHTS), 4, AGENCIES, fake)
+    assert c == start and w == DEFAULT_WEIGHTS and k == 4
+
+
+def test_requests_use_structured_outputs_not_forced_tools():
+    fake = FakeClient({"summary": "x"})
+    llm.interpret_adjustment("x", Constraints(), dict(DEFAULT_WEIGHTS), 5, AGENCIES, fake)
+    call = fake.calls[0]
+    assert "tool_choice" not in call
+    assert call["output_config"]["format"]["type"] == "json_schema"
+
+
+def test_schemas_are_strict():
+    def check(s):
+        if s.get("type") == "object" or "object" in (s.get("type") or []):
+            assert s["additionalProperties"] is False
+            assert set(s["required"]) == set(s["properties"])
+            for v in s["properties"].values():
+                check(v)
+        if "items" in s:
+            check(s["items"])
+    for schema in (llm.PARSE_SCHEMA, llm.EXPLAIN_SCHEMA, llm.ADJUST_SCHEMA):
+        check(schema)
 
 
 def test_adjust_reports_unsupported():
