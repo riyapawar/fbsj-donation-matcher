@@ -1,0 +1,32 @@
+# Colors and fonts taken from foodbanksj.org (Oct 2026):
+#   green  #008457  primary: buttons, header, footer
+#   gold   #F5C85B  accent (nav "Find Food")
+#   red    #9D0620  accent (nav "Donate")
+#   charcoal #4B494B, light gray #F0F0F0
+#   Montserrat headings, Nunito Sans body
+[theme]
+base = "light"
+primaryColor = "#008457"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F0F0F0"
+textColor = "#333333"
+linkColor = "#008457"
+borderColor = "#D9D9D9"
+greenColor = "#008457"
+redColor = "#9D0620"
+yellowColor = "#F5C85B"
+# Info boxes (st.info) use the "blue" slot; map it to FBSJ green.
+blueColor = "#008457"
+blueBackgroundColor = "#E6F3EE"
+blueTextColor = "#00573A"
+font = "Nunito Sans:https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap, sans-serif"
+headingFont = "Montserrat:https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap, sans-serif"
+headingFontWeights = [700, 700, 600]
+baseRadius = "6px"
+buttonRadius = "4px"
+dataframeHeaderBackgroundColor = "#E6F3EE"
+dataframeHeaderTextColor = "#00573A"
+
+[theme.sidebar]
+backgroundColor = "#F0F0F0"
+textColor = "#4B494B"

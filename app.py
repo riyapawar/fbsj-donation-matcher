@@ -125,7 +125,22 @@ with st.sidebar:
 
 # --- donation entry ----------------------------------------------------------------
 
-st.title("FBSJ Donation Matcher")
+# Header band in FBSJ's site colors (green bar, gold + red accent stripe).
+st.markdown(
+    """
+    <div style="background:#008457;border-radius:6px;overflow:hidden;margin-bottom:0.75rem">
+      <div style="padding:1.1rem 1.4rem 0.9rem">
+        <div style="font-family:Montserrat,sans-serif;font-weight:700;font-size:1.9rem;color:#fff;line-height:1.2">
+          FBSJ Donation Matcher</div>
+        <div style="color:#E6F3EE;font-size:0.95rem;margin-top:0.2rem">
+          Food Bank of South Jersey · Food Sourcing</div>
+      </div>
+      <div style="display:flex;height:6px"><div style="flex:3;background:#F5C85B"></div>
+        <div style="flex:1;background:#9D0620"></div></div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 st.caption(
     "Advisory only: suggests member agencies for an incoming donation. The sourcing team makes the call. "
     "Agency data is **synthetic** until FBSJ's spreadsheet is loaded."
