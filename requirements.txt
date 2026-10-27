@@ -1,0 +1,7 @@
+# For Streamlit Community Cloud, which reads requirements.txt but not a plain
+# pyproject.toml. Same packages as pyproject.toml, pinned to the versions tested.
+anthropic==1.12.1
+pandas==3.0.6
+pydantic==2.14.0
+python-dotenv==1.2.4
+streamlit==1.65.0

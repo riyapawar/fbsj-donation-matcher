@@ -31,6 +31,22 @@ donation ──► hard filters ──► weighted score ──► top k + reaso
   Emails and phone numbers are stripped before any text is sent. Names can't be
   detected reliably, so the UI tells staff not to type them.
 
+## The app
+
+- **Match a donation**: enter the donation (or describe it), get the top 3–5 with
+  reasons, a score breakdown per agency, and every excluded agency with why. Adjust
+  in the sidebar, in the chat box, or with **Exclude and re-run** on any card. Then
+  **Record the decision**: where the donation actually went (one of the picks,
+  another agency, or not placed) and an optional reason. Rows go to
+  `data/decisions.csv` (gitignored) in the same format as `past_donations.csv`, without
+  the free-text notes, so `python eval/run_eval.py --donations data/decisions.csv`
+  scores the matcher against real staff choices.
+- **Equity check**: replays past donations (synthetic, or the recorded decisions)
+  under the current sidebar weights and shows each county's share of agencies, of
+  staff picks, and of #1 recommendations, plus which agencies get #1 most often. This
+  is the proposal's "review recommendations by county against past donations", and it
+  lets staff see what a weight change does before using it.
+
 ## Run
 
 ```bash
@@ -43,6 +59,14 @@ cp .env.example .env    # optional: add ANTHROPIC_API_KEY for the chat features
 
 Without an API key the app still works: you fill in the form, the reasons come from
 the templates, and you adjust with the sidebar controls.
+
+## Deploy (Streamlit Community Cloud)
+
+The shared demo runs from this repo with entrypoint `app.py`, installing from
+`requirements.txt`. No `ANTHROPIC_API_KEY` secret is set, so the Claude features are off.
+Adding one in the app's Secrets turns them on, but anyone who can open the app would
+then spend that key. On the cloud, `data/decisions.csv` lives on a temporary disk shared
+by every viewer, and it's wiped on each redeploy.
 
 ## Data: all synthetic for now
 
@@ -66,12 +90,14 @@ served, and one agency got 59% of #1 picks.
 
 **Open question for FBSJ:** the default Salem weight (0.20) puts a Salem agency at #1
 in 80% of cases, though only 5 of 28 agencies are in Salem. At 0.10 it's 40%. How hard
-to push Salem is a policy decision. Run
-`python eval/run_eval.py --weights strategic_priority=0.1` to compare.
+to push Salem is a policy decision. Move the Salem slider with the Equity check tab
+open, or run `python eval/run_eval.py --weights strategic_priority=0.1`, to compare.
 
 ## Known gaps
 - `docs/scoping_doc.md` is a placeholder. The team's scoping doc wasn't available.
 - ZIP distances are straight-line between approximate centroids (`matcher/geo.py`),
   not drive time.
-- `accepts_categories` and `deliveries_per_month` are stored but not scored yet.
+- `accepts_categories` and `deliveries_per_month` are stored but not scored yet. The
+  proposal's "community preferences" factor needs real data first: every synthetic
+  agency has a blank `accepts_categories`, so scoring it now would change nothing.
 - LLM calls use structured outputs (the current Sonnet rejects forced tool use); smoke-tested live on 2026-10-13.
