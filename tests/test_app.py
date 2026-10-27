@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
@@ -9,8 +10,14 @@ APP = str(Path(__file__).resolve().parents[1] / "app.py")
 
 
 @pytest.fixture
-def at(monkeypatch):
+def decisions_path(tmp_path):
+    return tmp_path / "decisions.csv"
+
+
+@pytest.fixture
+def at(monkeypatch, decisions_path):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("MATCHER_DECISIONS_PATH", str(decisions_path))
     monkeypatch.setattr("dotenv.load_dotenv", lambda *a, **k: None)
     app = AppTest.from_file(APP, default_timeout=30)
     app.run()
@@ -65,3 +72,55 @@ def test_bad_zip_is_reported(at):
     _submit(at)
     at.run()
     assert any("ZIP" in e.value for e in at.error)
+
+
+def _picks(at) -> list[str]:
+    return [m.value for m in at.markdown if m.value.startswith("**")]
+
+
+def test_exclude_button_drops_agency_and_reruns(at):
+    _fill_produce(at)
+    top = _picks(at)[0]
+    top_id = top.rsplit("`", 2)[1]
+    at.button(key=f"exclude_{top_id}").click()
+    at.run()
+    assert not at.exception
+    assert top_id in at.multiselect(key="c_exclude").value
+    assert all(top_id not in p for p in _picks(at))
+
+
+def test_equity_tab_shows_county_shares(at):
+    # Renders without a donation entered; one row per county.
+    county_table = at.dataframe[0].value
+    assert set(county_table["county"]) == {"Burlington", "Camden", "Gloucester", "Salem"}
+    assert county_table["% of agencies"].sum() == pytest.approx(100, abs=0.5)
+    before = county_table.set_index("county")["% of #1 recommendations"]["Salem"]
+    at.slider(key="w_strategic_priority").set_value(0.0)
+    at.run()
+    after = at.dataframe[0].value.set_index("county")["% of #1 recommendations"]["Salem"]
+    assert after < before
+
+
+def test_record_decision_writes_log(at, decisions_path):
+    _fill_produce(at)
+    second_id = _picks(at)[1].rsplit("`", 2)[1]
+    at.selectbox(key="d_chosen").set_value(second_id)
+    at.text_input(key="d_why").set_value("they have a truck, call 609-555-0123")
+    next(b for b in at.button if b.label == "Record decision").click()
+    at.run()
+    assert not at.exception
+    assert any("Recorded" in s.value for s in at.success)
+    log = pd.read_csv(decisions_path, dtype=str)
+    assert log.loc[0, "chosen_agency_id"] == second_id
+    assert log.loc[0, "chosen_rank"] == "2"
+    assert "555" not in log.loc[0, "staff_note"]
+    # The new log is offered as a replay source on the Equity check tab.
+    assert "Decisions recorded in this tool" in at.radio(key="eq_source").options
+
+
+def test_record_requires_a_choice(at, decisions_path):
+    _fill_produce(at)
+    next(b for b in at.button if b.label == "Record decision").click()
+    at.run()
+    assert any("Choose where" in e.value for e in at.error)
+    assert not decisions_path.exists()

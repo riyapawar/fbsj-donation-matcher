@@ -34,6 +34,9 @@ def run(agencies_path: Path, donations_path: Path, weights=None) -> dict:
     by_id = {a.agency_id: a for a in agencies}
     df = pd.read_csv(donations_path, dtype={"location_zip": str})
     df = df.astype(object).where(df.notna(), None)
+    # Decisions logged from the app may record "not placed with an agency"
+    # (blank chosen_agency_id); there's nothing to hit, so leave them out.
+    df = df[df["chosen_agency_id"].notna()]
     # Replay history in date order: each chosen agency's last_fbsj_delivery_date
     # moves forward as it receives donations, so the equity score sees the same
     # state staff would have seen that day (not a frozen end-of-period snapshot).
@@ -70,7 +73,7 @@ def run(agencies_path: Path, donations_path: Path, weights=None) -> dict:
 
     n = len(df)
     return dict(
-        n=n, hit3=hits3 / n, hit5=hits5 / n, filtered_out=filtered_out,
+        n=n, hit3=hits3 / n if n else 0.0, hit5=hits5 / n if n else 0.0, filtered_out=filtered_out,
         top1_county=top1_county, topk_county=topk_county, chosen_county=chosen_county,
         top1_agency=top1_agency, agency_county=Counter(a.county for a in agencies),
     )
