@@ -46,6 +46,13 @@ donation ──► hard filters ──► weighted score ──► top k + reaso
   staff picks, and of #1 recommendations, plus which agencies get #1 most often. This
   is the proposal's "review recommendations by county against past donations", and it
   lets staff see what a weight change does before using it.
+- **Quick entry (phones)**: Operations staff are often away from their computers
+  (site visit notes), so phones open a short stacked form by default
+  (`quick_entry.py`; `?view=quick` opens it anywhere, `?view=full` forces the full view).
+  It shows the top 3 with reasons and a summary of what got ruled out, records where
+  the donation went in one tap, and **Open in full view to adjust** carries the donation
+  over. It uses the default settings and has no free-text notes field. With an API key,
+  staff can dictate the description with the phone keyboard's mic.
 
 ## Run
 

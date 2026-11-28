@@ -153,3 +153,76 @@ def test_record_requires_a_choice(at, decisions_path):
     assert any("Choose where" in e.value for e in at.error)
     assert not decisions_path.exists()
 
+
+# --- phone quick entry -------------------------------------------------------------
+
+@pytest.fixture
+def quick(monkeypatch, decisions_path):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("MATCHER_DECISIONS_PATH", str(decisions_path))
+    monkeypatch.setattr("dotenv.load_dotenv", lambda *a, **k: None)
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.query_params["view"] = "quick"
+    app.run()
+    assert not app.exception, app.exception
+    return app
+
+
+def _quick_produce(app):
+    app.text_input(key="q_location_zip").set_value("08085")
+    app.number_input(key="q_quantity_lbs").set_value(2400.0)
+    app.number_input(key="q_pallets").set_value(3)
+    app.number_input(key="q_shelf_life_days").set_value(3)
+    app.toggle(key="q_perishable").set_value(True)
+    app.date_input(key="q_available_date").set_value(MONDAY)
+    next(b for b in app.button if b.label == "Find agencies").click()
+    app.run()
+    assert not app.exception, app.exception
+
+
+def test_quick_view_has_no_sidebar_or_tabs(quick):
+    assert not quick.sidebar.children and not quick.tabs
+    assert any("quick entry" in m.value for m in quick.markdown)
+
+
+def test_quick_view_top_three_and_ruled_out(quick):
+    _quick_produce(quick)
+    picks = [m.value for m in quick.markdown if m.value.startswith("**")]
+    assert len(picks) == 3 and picks[0].startswith("**1. ")
+    assert any("not enough fridge space" in m.value or "declines produce" in m.value for m in quick.markdown)
+
+
+def test_quick_view_bad_input_is_short(quick):
+    quick.text_input(key="q_location_zip").set_value("123")
+    next(b for b in quick.button if b.label == "Find agencies").click()
+    quick.run()
+    assert any("ZIP" in e.value and "pounds" in e.value for e in quick.error)
+
+
+def test_quick_view_records_one_tap(quick, decisions_path):
+    _quick_produce(quick)
+    sent = [b for b in quick.button if b.label == "Sent here"]
+    sent[0].click()
+    quick.run()
+    assert any("Recorded" in s.value for s in quick.success)
+    assert all(b.disabled for b in quick.button if b.label == "Sent here")  # no double logging
+    log = pd.read_csv(decisions_path, dtype=str)
+    assert len(log) == 1 and log.loc[0, "chosen_rank"] == "1"
+    next(b for b in quick.button if b.label == "Enter another donation").click()
+    quick.run()
+    assert quick.text_input(key="q_location_zip").value in ("", None)
+    assert not [b for b in quick.button if b.label == "Sent here"]
+
+
+def test_quick_to_full_view_carries_donation(quick):
+    _quick_produce(quick)
+    top = [m.value for m in quick.markdown if m.value.startswith("**1. ")][0]
+    next(b for b in quick.button if b.label == "Open in full view to adjust").click()
+    quick.run()
+    assert not quick.exception, quick.exception
+    assert quick.query_params["view"] == ["full"] or quick.query_params["view"] == "full"
+    assert quick.text_input(key="f_location_zip").value == "08085"
+    assert quick.number_input(key="f_pallets").value == 3
+    name = top.split("**")[1].split(". ", 1)[1]
+    assert any(name in m.value for m in quick.markdown if m.value.startswith("**1. "))
+    assert quick.slider(key="w_distance").value == 0.30  # controls survive the quick view

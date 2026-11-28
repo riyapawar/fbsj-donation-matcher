@@ -21,12 +21,14 @@ from pydantic import ValidationError
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "eval"))
+sys.path.insert(0, str(ROOT))
 
+import quick_entry  # noqa: E402
 import run_eval  # noqa: E402
 from matcher import llm  # noqa: E402
 from matcher.decisions import NOT_PLACED, append_decision, count_decisions, decision_row  # noqa: E402
 from matcher.filters import Constraints  # noqa: E402
-from matcher.intake import donation_from_form, form_values_from_parse  # noqa: E402
+from matcher.intake import donation_from_form, form_values_from_parse, is_phone  # noqa: E402
 from matcher.recommend import load_agencies, recommend  # noqa: E402
 from matcher.schemas import FOOD_CATEGORIES, Donation  # noqa: E402
 from matcher.scoring import DEFAULT_WEIGHTS  # noqa: E402
@@ -87,14 +89,31 @@ def _set_controls(c: Constraints, w: dict[str, float], k: int) -> dict:
     return out
 
 
+# Fill any missing control. Done every run, not once: Streamlit drops a widget's
+# state on runs where it isn't drawn, which happens while the quick view is open.
+for _k, _v in _set_controls(Constraints(), DEFAULT_WEIGHTS, 5).items():
+    ss.setdefault(_k, _v)
 if "initialized" not in ss:
-    ss.update(_set_controls(Constraints(), DEFAULT_WEIGHTS, 5))
     ss.chat = []
     ss.explain_cache = {}
     ss.f_available_date = date.today()
     ss.initialized = True
 if ss.get("pending"):
     ss.update(ss.pop("pending"))
+
+
+def _user_agent() -> str:
+    try:
+        return st.context.headers.get("User-Agent", "")
+    except Exception:  # no request context (e.g. headless tests)
+        return ""
+
+
+# Phone quick entry: ?view=quick, or any phone unless it asked for ?view=full.
+_view = st.query_params.get("view")
+if _view == "quick" or (_view != "full" and is_phone(_user_agent())):
+    quick_entry.render(agencies, client, DECISIONS_PATH)
+    st.stop()
 
 
 def current_constraints() -> Constraints:
@@ -173,7 +192,8 @@ st.markdown(
 )
 st.caption(
     "Advisory only: suggests member agencies for an incoming donation. The sourcing team makes the call. "
-    "Agency data is **synthetic** until FBSJ's spreadsheet is loaded."
+    "Agency data is **synthetic** until FBSJ's spreadsheet is loaded. "
+    "On a phone? Use [quick entry](?view=quick)."
 )
 
 tab_match, tab_equity = st.tabs(["Match a donation", "Equity check"])
