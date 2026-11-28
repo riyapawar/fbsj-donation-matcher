@@ -1,5 +1,6 @@
 """Headless UI smoke test (no API key, no browser) via streamlit.testing."""
 
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -7,6 +8,9 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 APP = str(Path(__file__).resolve().parents[1] / "app.py")
+# Fixed donation date: results depend on the weekday (which pantries are open
+# within the shelf life), so tests must not use today.
+MONDAY = date(2026, 11, 16)
 
 
 @pytest.fixture
@@ -37,6 +41,7 @@ def _fill_produce(at):
     at.number_input(key="f_shelf_life_days").set_value(3)
     at.selectbox(key="f_condition").set_value("soft")
     at.checkbox(key="f_perishable").check()
+    at.date_input(key="f_available_date").set_value(MONDAY)
     _submit(at)
     at.run()
     assert not at.exception, at.exception
@@ -45,6 +50,29 @@ def _fill_produce(at):
 def _text(at) -> str:
     parts = [m.value for m in at.markdown] + [w.value for w in at.warning] + [e.value for e in at.error]
     return "\n".join(str(p) for p in parts)
+
+
+def test_parsed_date_fills_the_date_input(monkeypatch, decisions_path):
+    # The LLM returns available_date as an ISO string; the form needs a date object.
+    import streamlit as st
+
+    monkeypatch.setenv("MATCHER_DECISIONS_PATH", str(decisions_path))
+    monkeypatch.setattr("matcher.llm.get_client", lambda: object())
+    monkeypatch.setattr("matcher.llm.parse_donation", lambda text, client: (
+        {"location_zip": "08002", "food_category": "produce", "pallets": 2,
+         "available_date": "2026-11-10"}, []))
+    st.cache_resource.clear()
+    try:
+        app = AppTest.from_file(APP, default_timeout=30)
+        app.run()
+        app.text_area(key="free_text").set_value("2 pallets of produce in 08002, available Nov 10")
+        app.run()
+        next(b for b in app.button if b.label == "Fill the form from this").click()
+        app.run()
+        assert not app.exception, app.exception
+        assert str(app.date_input(key="f_available_date").value) == "2026-11-10"
+    finally:
+        st.cache_resource.clear()
 
 
 def test_form_to_recommendations(at):
@@ -124,3 +152,4 @@ def test_record_requires_a_choice(at, decisions_path):
     at.run()
     assert any("Choose where" in e.value for e in at.error)
     assert not decisions_path.exists()
+

@@ -26,7 +26,7 @@ import run_eval  # noqa: E402
 from matcher import llm  # noqa: E402
 from matcher.decisions import NOT_PLACED, append_decision, count_decisions, decision_row  # noqa: E402
 from matcher.filters import Constraints  # noqa: E402
-from matcher.geo import ZIP_CENTROIDS  # noqa: E402
+from matcher.intake import donation_from_form, form_values_from_parse  # noqa: E402
 from matcher.recommend import load_agencies, recommend  # noqa: E402
 from matcher.schemas import FOOD_CATEGORIES, Donation  # noqa: E402
 from matcher.scoring import DEFAULT_WEIGHTS  # noqa: E402
@@ -283,14 +283,7 @@ with tab_match:
                     except Exception as e:
                         st.error(f"Couldn't parse: {e}")
                     else:
-                        casts = {"quantity_lbs": float, "pallets": int, "shelf_life_days": int}
-                        pending = {f"f_{k}": casts.get(k, lambda x: x)(v) for k, v in found.items()}
-                        if "available_date" in pending:
-                            try:
-                                pending["f_available_date"] = date.fromisoformat(pending["f_available_date"])
-                            except ValueError:
-                                pending.pop("f_available_date")
-                        ss.pending = pending
+                        ss.pending = form_values_from_parse(found, "f_")
                         ss.parse_missing = missing
                         ss.parsed_once = True
                         st.rerun()
@@ -322,16 +315,8 @@ with tab_match:
 
     if submitted:
         ss.parse_missing = []
-        fields = {k: ss.get(f"f_{k}") for k in Donation.model_fields}
-        fields = {k: v for k, v in fields.items() if v not in (None, "")}
-        for k in ("notes", "reason_for_donation"):
-            if k in fields:
-                fields[k] = llm.scrub(fields[k])
         try:
-            d = Donation.model_validate(fields)
-            if d.location_zip not in ZIP_CENTROIDS:
-                raise ValueError(f"ZIP {d.location_zip} isn't in the service-area table (matcher/geo.py).")
-            ss.donation = d
+            ss.donation = donation_from_form(ss, "f_", llm.scrub)
         except (ValidationError, ValueError) as e:
             ss.pop("donation", None)
             st.error(f"Check the form: {e}")
