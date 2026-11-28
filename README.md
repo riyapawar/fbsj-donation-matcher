@@ -80,8 +80,8 @@ When Ashley's agency spreadsheet arrives, map its columns onto `Agency` in
 ## Eval (synthetic, default weights)
 
 ```
-hit@3: 63.7%   hit@5: 81.2%
-#1 picks by county: Salem 64, Camden 13, Gloucester 2, Burlington 1 (of 80)
+hit@3: 60.0%   hit@5: 76.2%
+#1 picks by county: Salem 48, Gloucester 21, Camden 7, Burlington 4 (of 80)
 ```
 
 The eval replays donations in date order and updates each agency's last-delivery
@@ -89,7 +89,7 @@ date as it goes. Without that, the equity factor never sees that an agency was j
 served, and one agency got 59% of #1 picks.
 
 **Open question for FBSJ:** the default Salem weight (0.20) puts a Salem agency at #1
-in 80% of cases, though only 5 of 28 agencies are in Salem. At 0.10 it's 40%. How hard
+in 60% of cases, though only 5 of 28 agencies are in Salem. At 0.10 it's 24%. How hard
 to push Salem is a policy decision. Move the Salem slider with the Equity check tab
 open, or run `python eval/run_eval.py --weights strategic_priority=0.1`, to compare.
 
