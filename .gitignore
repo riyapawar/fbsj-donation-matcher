@@ -5,3 +5,8 @@ __pycache__/
 .pytest_cache/
 uv.lock.bak
 data/decisions.csv
+
+# FBSJ-provided data: never commit or push (data-sharing terms)
+*.xlsx
+*.xls
+data/private/
