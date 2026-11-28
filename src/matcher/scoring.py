@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel
 
+from .filters import days_since_delivery
 from .geo import miles_between
 from .schemas import Agency, Donation
 
@@ -76,10 +77,7 @@ def score(d: Donation, a: Agency, weights: dict[str, float] | None = None) -> Sc
         raise ValueError("Weights must be non-negative")
 
     miles = miles_between(d.location_zip, a.zip)
-    days_since = (
-        (d.available_date - a.last_fbsj_delivery_date).days
-        if a.last_fbsj_delivery_date else None
-    )
+    days_since = days_since_delivery(d, a)
     lpp = d.quantity_lbs / a.people_served_per_distribution if a.people_served_per_distribution else None
 
     components = {

@@ -28,10 +28,22 @@ class Constraints(BaseModel):
 Rule = Callable[[Donation, Agency, Constraints], "str | None"]
 
 
-def _window_weekdays(start: date, days: int) -> list[str]:
-    """Weekday names from start through start+days, inclusive. Capped at a week."""
-    n = min(days, 6) + 1
-    return [WEEKDAYS[(start + timedelta(i)).weekday()] for i in range(n)]
+def _window_dates(start: date, days: int) -> list[date]:
+    """Dates from start through start+days, inclusive. Capped at a week, since
+    open and distribution days repeat weekly."""
+    return [start + timedelta(i) for i in range(min(days, 6) + 1)]
+
+
+def _on(dates: list[date], weekdays: list[str]) -> list[date]:
+    return [x for x in dates if WEEKDAYS[x.weekday()] in weekdays]
+
+
+def days_since_delivery(d: Donation, a: Agency) -> int | None:
+    """Days from the agency's last FBSJ delivery to the donation date. A delivery
+    dated on or after the donation date counts as 0 (just delivered), never negative."""
+    if a.last_fbsj_delivery_date is None:
+        return None
+    return max(0, (d.available_date - a.last_fbsj_delivery_date).days)
 
 
 def _fmt_days(days: list[str]) -> str:
@@ -42,8 +54,8 @@ def _fmt_days(days: list[str]) -> str:
 
 
 def open_before_shelf_life_ends(d: Donation, a: Agency, c: Constraints) -> str | None:
-    window = _window_weekdays(d.available_date, d.shelf_life_days)
-    if not set(window) & set(a.days_open):
+    window = _window_dates(d.available_date, d.shelf_life_days)
+    if not _on(window, a.days_open):
         return (
             f"not open between {d.available_date:%a %b %d} and when the food expires "
             f"(open {_fmt_days(a.days_open)})"
@@ -56,11 +68,21 @@ def distributes_before_spoilage(d: Donation, a: Agency, c: Constraints) -> str |
     # the pantry. The brief asks "when do they distribute?" for this reason.
     if not d.perishable:
         return None
-    window = _window_weekdays(d.available_date, d.shelf_life_days)
-    if not set(window) & set(a.distribution_days):
+    window = _window_dates(d.available_date, d.shelf_life_days)
+    distribution = _on(window, a.distribution_days)
+    if not distribution:
         return (
             f"no distribution day within the {d.shelf_life_days}-day shelf life "
             f"(distributes {_fmt_days(a.distribution_days)})"
+        )
+    # The food has to arrive before it goes out: the pantry needs a distribution
+    # day on or after the first day it can receive. (Never open in the window is
+    # already its own reason, so don't repeat it here.)
+    receive = _on(window, a.days_open)
+    if receive and distribution[-1] < receive[0]:
+        return (
+            f"first day it can receive ({receive[0]:%a}) is after its last distribution "
+            f"day ({distribution[-1]:%a}) within the {d.shelf_life_days}-day shelf life"
         )
     return None
 
@@ -84,7 +106,10 @@ def dry_capacity(d: Donation, a: Agency, c: Constraints) -> str | None:
 
 
 def can_unload_pallets(d: Donation, a: Agency, c: Constraints) -> str | None:
-    if d.pallets == 0 or d.donor_has_liftgate:
+    # Only when the donor's own truck brings the food: then a donor truck with no
+    # liftgate needs a dock or liftgate at the agency. When FBSJ or the agency
+    # moves it, the donor's truck never arrives, so this rule doesn't apply.
+    if d.pallets == 0 or not d.donor_can_deliver or d.donor_has_liftgate:
         return None
     if not (a.has_loading_dock or a.has_liftgate):
         return "pallets need a loading dock or liftgate, and the donor truck has no liftgate"
@@ -108,10 +133,10 @@ def does_not_decline_category(d: Donation, a: Agency, c: Constraints) -> str | N
 
 def not_recently_delivered(d: Donation, a: Agency, c: Constraints) -> str | None:
     n = c.skip_delivered_within_days
-    if n is None or a.last_fbsj_delivery_date is None:
+    since = days_since_delivery(d, a)
+    if n is None or since is None:
         return None
-    since = (d.available_date - a.last_fbsj_delivery_date).days
-    if 0 <= since <= n:
+    if since <= n:
         return f"FBSJ delivered {since} day(s) ago (skipping anyone within {n})"
     return None
 

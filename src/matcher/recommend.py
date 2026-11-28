@@ -40,6 +40,8 @@ def reason_for(a: Agency, b: ScoreBreakdown) -> str:
         parts.append(f"{a.county} County strategic priority")
     if b.days_since_delivery is None:
         parts.append("no FBSJ delivery on record")
+    elif b.days_since_delivery == 0:
+        parts.append("FBSJ just delivered")
     else:
         parts.append(f"{b.days_since_delivery} days since last FBSJ delivery")
     if b.fbsj_must_deliver:

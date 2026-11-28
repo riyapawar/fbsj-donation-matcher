@@ -53,6 +53,27 @@ def test_perishable_needs_distribution_in_window():
     assert "no distribution day" in f.distributes_before_spoilage(d, a, C)
 
 
+def test_distribution_before_first_receiving_day_rejected():
+    # Mon donation, 3-day shelf life (Mon-Thu). Can only receive Thu, but the
+    # last distribution in the window is Tue: food would sit until next Tue.
+    d = make_donation(food_category="produce", perishable=True, shelf_life_days=3)
+    a = make_agency(days_open=["Thu"], distribution_days=["Tue"])
+    assert f.open_before_shelf_life_ends(d, a, C) is None
+    assert "after its last distribution day" in f.distributes_before_spoilage(d, a, C)
+
+
+def test_receive_and_distribute_same_day_passes():
+    d = make_donation(food_category="produce", perishable=True, shelf_life_days=3)
+    a = make_agency(days_open=["Wed"], distribution_days=["Wed"])
+    assert f.distributes_before_spoilage(d, a, C) is None
+
+
+def test_distribution_after_receiving_passes():
+    d = make_donation(food_category="produce", perishable=True, shelf_life_days=3)
+    a = make_agency(days_open=["Mon", "Thu"], distribution_days=["Tue"])
+    assert f.distributes_before_spoilage(d, a, C) is None
+
+
 def test_non_perishable_ignores_distribution_days():
     d = make_donation(shelf_life_days=1)
     assert f.distributes_before_spoilage(d, make_agency(distribution_days=["Sat"]), C) is None
@@ -106,6 +127,12 @@ def test_agency_liftgate_is_enough():
     assert f.can_unload_pallets(d, make_agency(has_loading_dock=False, has_liftgate=True), C) is None
 
 
+def test_unloading_rule_only_when_donor_delivers():
+    # Donor isn't bringing it, so the donor truck's missing liftgate doesn't matter.
+    d = make_donation(pallets=2, donor_has_liftgate=False, donor_can_deliver=False)
+    assert f.can_unload_pallets(d, make_agency(has_loading_dock=False, has_liftgate=False), C) is None
+
+
 def test_no_pallets_no_unloading_rule():
     d = make_donation(pallets=0, donor_has_liftgate=False)
     assert f.can_unload_pallets(d, make_agency(has_loading_dock=False, has_liftgate=False), C) is None
@@ -127,6 +154,13 @@ def test_skip_recent_delivery():
     assert f.not_recently_delivered(d, a, Constraints(skip_delivered_within_days=7))
     assert f.not_recently_delivered(d, a, Constraints(skip_delivered_within_days=2)) is None
     assert f.not_recently_delivered(d, a, C) is None
+
+
+def test_delivery_dated_after_donation_counts_as_just_delivered():
+    d = make_donation()
+    a = make_agency(last_fbsj_delivery_date=date(2026, 11, 20))  # after MONDAY
+    assert f.days_since_delivery(d, a) == 0
+    assert f.not_recently_delivered(d, a, Constraints(skip_delivered_within_days=7))
 
 
 def test_skip_recent_ignores_agencies_never_delivered():

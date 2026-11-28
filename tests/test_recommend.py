@@ -61,3 +61,12 @@ def test_empty_result_explains_itself():
     rec = recommend(d, _agencies(), constraints=Constraints(only_counties=["Atlantic"]))
     assert rec.ranked == []
     assert any("No agency passed" in x for x in rec.warnings)
+
+
+def test_reason_never_shows_negative_days():
+    from datetime import date
+
+    a = make_agency(agency_id="X", last_fbsj_delivery_date=date(2026, 11, 20))
+    rec = recommend(make_donation(), [a])
+    assert "FBSJ just delivered" in rec.ranked[0].reason
+    assert "-" not in rec.ranked[0].reason.split("mi away")[1]

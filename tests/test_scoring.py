@@ -88,3 +88,11 @@ def test_breakdown_facts():
     assert b.lbs_per_person == 5
     assert b.days_since_delivery == 10
     assert b.fbsj_must_deliver is True
+
+
+def test_delivery_after_donation_date_never_negative():
+    d = make_donation()
+    a = make_agency(last_fbsj_delivery_date=date(2026, 11, 20))  # after the donation date
+    b = s.score(d, a)
+    assert b.days_since_delivery == 0
+    assert b.components["equity"] == 0.0
