@@ -1,6 +1,6 @@
-# Meeting notes: Ashley (FBSJ, Senior Director of Supply Chain)
+# Meeting notes: FBSJ Senior Director of Supply Chain
 
-_Transcribed from the team's notes. Ashley oversees food sourcing._
+_Transcribed from the team's notes. Our partner contact oversees food sourcing. Names left out on purpose._
 
 ## Questions we brought
 - Is there anything in the brief (from our professors, also emailed to you) you'd like to change about what you want from the AI system?
@@ -40,3 +40,25 @@ _Transcribed from the team's notes. Ashley oversees food sourcing._
 - **The AI must be able to iterate with humans.** It can make recommendations, but it has to be adjustable.
 - Top 3 or top 5 would be good.
 - Continue with the chatbot plan: "fill in end points [with] what they gave us." Staff want to provide the inputs themselves.
+
+## Follow-up by email (Nov 30, 2026)
+
+Answers to the team's questions after the Nov 6 site visit.
+
+- Placing a donation on an existing order is possible but not the hard part. Most
+  donations go on the menu or the Marketplace for normal ordering. **The case that comes
+  up more is matching a donation directly with an agency, bypassing the warehouse and
+  existing orders.** That is what this tool is for.
+- All FBSJ delivery vehicles have liftgates, so FBSJ deliveries can be ground level.
+  Capacity per load and per day matters.
+- Agencies listed with "personal vehicles" can't take full pallets of a single item;
+  plan on half a pallet or less.
+- There is no distance spreadsheet. Use agency addresses with the warehouse address.
+- Any agency can schedule a pickup at the warehouse, by appointment; there's no set
+  schedule.
+- Salem County agencies use Marketplace appointments less often than agencies closer
+  to the warehouse.
+- Operations shared the delivery zone schedule: six zones (Camden City and Burlington
+  City; rest of Camden County; Gloucester County with Williamstown and Paulsboro; Mt.
+  Holly, Browns Mills and Pemberton; rest of Burlington County; Salem County and Logan
+  Township), each delivered on set days.

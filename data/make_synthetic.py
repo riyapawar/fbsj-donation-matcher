@@ -1,6 +1,6 @@
 """Generate synthetic agencies.csv and past_donations.csv (fixed seed).
 
-Placeholder until Ashley's agency spreadsheet and real donation history arrive.
+Sample data for demos and tests. FBSJ's real agency list is loaded by matcher/partner_master.py.
 Agency names are made up; ZIPs and counties are real FBSJ service-area places.
 
 past_donations.chosen_agency_id is picked by a *simulated staffer*, a deliberately

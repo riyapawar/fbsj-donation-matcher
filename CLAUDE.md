@@ -7,7 +7,7 @@ take it, each with a one-line reason. The staffer can adjust a constraint
 ("skip anyone we delivered to this week", "must have refrigeration") and re-run.
 Humans make the final call. The tool is advisory only.
 
-Read docs/fbsj_brief.md, docs/scoping_doc.md, and docs/meeting_notes_ashley.md
+Read docs/fbsj_brief.md, docs/scoping_doc.md, and docs/meeting_notes_partner.md
 before doing anything. The brief is the spec; the notes are what the partner
 actually said.
 
@@ -47,7 +47,7 @@ perishable (bool), shelf_life_days, quantity_lbs, pallets, condition
 (bool), donor_has_liftgate (bool), donor_can_deliver (bool), available_date,
 reason_for_donation (free text, optional), notes (free text, optional)
 
-## Agency schema (from FBSJ brief; match Ashley's spreadsheet columns when it arrives)
+## Agency schema (from FBSJ brief; mapped from FBSJ's Partner Master in src/matcher/partner_master.py)
 agency_id, name, county, zip, days_open (list), distribution_days (list),
 has_truck, has_loading_dock, has_liftgate, refrigerated_storage_pallets (0 if none),
 dry_storage_pallets, people_served_per_distribution, volunteers,
