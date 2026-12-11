@@ -29,6 +29,7 @@ from matcher import llm  # noqa: E402
 from matcher.decisions import NOT_PLACED, append_decision, count_decisions, decision_row  # noqa: E402
 from matcher.filters import Constraints  # noqa: E402
 from matcher.intake import donation_from_form, form_values_from_parse, is_phone  # noqa: E402
+from matcher.partner_master import ZONES, load_partner_master  # noqa: E402
 from matcher.recommend import load_agencies, recommend  # noqa: E402
 from matcher.schemas import FOOD_CATEGORIES, Donation  # noqa: E402
 from matcher.scoring import DEFAULT_WEIGHTS  # noqa: E402
@@ -39,18 +40,54 @@ WEIGHT_LABELS = {
     "distance": "Distance (closer is better)",
     "strategic_priority": "Strategic priority area (Salem)",
     "equity": "Equity (days since last FBSJ delivery)",
-    "delivery_burden": "Avoid FBSJ having to deliver",
+    "delivery_burden": "Avoid FBSJ having to deliver (worse the farther from the warehouse)",
     "capacity_fit": "Capacity fit (lbs per person served)",
 }
 
 PAST_DONATIONS = ROOT / "data" / "past_donations.csv"
+SAMPLE_AGENCIES = ROOT / "data" / "agencies.csv"
+# FBSJ's Partner Master export. Gitignored and never pushed; when it's on this
+# computer the app uses it instead of the sample agencies. Staff can also upload one.
+PARTNER_MASTER = Path(os.environ.get("MATCHER_PARTNER_MASTER") or ROOT / "data" / "private" / "partner_master.xlsx")
 # Where "Record the decision" writes. Gitignored: real FBSJ decisions stay local.
 DECISIONS_PATH = Path(os.environ.get("MATCHER_DECISIONS_PATH") or ROOT / "data" / "decisions.csv")
 
 
 @st.cache_data
-def _agencies():
-    return load_agencies(ROOT / "data" / "agencies.csv")
+def _sample_agencies():
+    return load_agencies(SAMPLE_AGENCIES)
+
+
+@st.cache_data(show_spinner="Loading the agency list…")
+def _partner_master(path: str, mtime: float):
+    return load_partner_master(path)
+
+
+@st.cache_data(show_spinner="Loading the agency list…")
+def _partner_master_upload(data: bytes):
+    import io
+    return load_partner_master(io.BytesIO(data))
+
+
+def _keep_upload() -> None:
+    # Keep the uploaded bytes in session state, so the list survives a trip to the quick view.
+    f = st.session_state.get("agency_upload")
+    st.session_state.agency_file = (f.name, f.getvalue()) if f is not None else None
+
+
+def _agency_list() -> tuple[list, str, list[str]]:
+    """(agencies, what to call this list, loader notes). Upload > file on this computer > sample."""
+    up = st.session_state.get("agency_file")
+    try:
+        if up:
+            ags, notes = _partner_master_upload(up[1])
+            return ags, f"FBSJ Partner Master, uploaded ({len(ags)} agencies)", notes
+        if PARTNER_MASTER.is_file():
+            ags, notes = _partner_master(str(PARTNER_MASTER), PARTNER_MASTER.stat().st_mtime)
+            return ags, f"FBSJ Partner Master ({len(ags)} agencies)", notes
+    except Exception as e:  # a bad file shouldn't take the tool down
+        st.session_state.agency_error = f"Couldn't read that spreadsheet ({e}). Using the sample agencies."
+    return _sample_agencies(), "sample agencies (made up)", []
 
 
 @st.cache_resource
@@ -59,14 +96,17 @@ def _client():
 
 
 @st.cache_data(show_spinner="Replaying past donations…")
-def _replay(path: str, mtime: float, weights: tuple) -> dict:
-    # mtime is only part of the cache key, so newly recorded decisions show up.
-    return run_eval.run(ROOT / "data" / "agencies.csv", Path(path), dict(weights))
+def _replay(source: str, path: str, mtime: float, weights: tuple, _agencies: list) -> dict:
+    # source and mtime are only cache keys (_agencies isn't hashed), so a new list or newly
+    # recorded decisions show up.
+    return run_eval.run(_agencies, Path(path), dict(weights))
 
 
-agencies = _agencies()
-client = _client()
 ss = st.session_state
+agencies, agency_source, agency_notes = _agency_list()
+using_sample = agency_source.startswith("sample")
+zones = sorted({a.delivery_zone for a in agencies if a.delivery_zone})
+client = _client()
 
 # --- state ------------------------------------------------------------------------
 # Widget values live in session_state under their keys. Changes coming from the
@@ -83,6 +123,7 @@ def _set_controls(c: Constraints, w: dict[str, float], k: int) -> dict:
         "c_dock": c.require_loading_dock,
         "c_truck": c.require_truck,
         "c_counties": list(c.only_counties),
+        "c_zones": list(c.only_zones),
         "c_exclude": list(c.exclude_agency_ids),
         "top_k": k,
     }
@@ -100,6 +141,11 @@ if "initialized" not in ss:
     ss.initialized = True
 if ss.get("pending"):
     ss.update(ss.pop("pending"))
+# Drop choices that aren't in the current agency list (e.g. after switching lists).
+_ids = {a.agency_id for a in agencies}
+ss.c_exclude = [i for i in ss.c_exclude if i in _ids]
+ss.c_counties = [c for c in ss.c_counties if c in {a.county for a in agencies}]
+ss.c_zones = [z for z in ss.c_zones if z in zones]
 
 
 def _user_agent() -> str:
@@ -123,6 +169,7 @@ def current_constraints() -> Constraints:
         require_loading_dock=ss.c_dock,
         require_truck=ss.c_truck,
         only_counties=ss.c_counties,
+        only_zones=ss.c_zones,
         exclude_agency_ids=ss.c_exclude,
     )
 
@@ -162,6 +209,12 @@ with st.sidebar:
     st.checkbox("Must have a loading dock", key="c_dock")
     st.checkbox("Must have its own truck", key="c_truck")
     st.multiselect("Only these counties", sorted({a.county for a in agencies}), key="c_counties")
+    if zones:
+        st.multiselect(
+            "Only these delivery zones", zones, key="c_zones",
+            format_func=lambda z: f"Zone {z}: {ZONES.get(z, '')}".rstrip(": "),
+            help="E.g. the zone a truck is already going to today.",
+        )
     st.multiselect(
         "Exclude agencies", [a.agency_id for a in agencies], key="c_exclude",
         format_func=lambda i: next(a.name for a in agencies if a.agency_id == i),
@@ -171,6 +224,17 @@ with st.sidebar:
         ss.pending = _set_controls(Constraints(), DEFAULT_WEIGHTS, 5)
         ss.chat = []
         st.rerun()
+    st.subheader("Agency list")
+    st.caption(f"Using: **{agency_source}**.")
+    st.file_uploader(
+        "Load FBSJ's Partner Master (.xlsx)", type=["xlsx"], key="agency_upload", on_change=_keep_upload,
+        help="Read in memory for this session only, never saved. Contact and address columns are skipped.",
+    )
+    if err := ss.pop("agency_error", None):
+        st.error(err)
+    if agency_notes:
+        with st.expander(f"{len(agency_notes)} note(s) on this list"):
+            st.write("\n".join(f"- {n}" for n in agency_notes))
 
 # --- donation entry ----------------------------------------------------------------
 
@@ -192,7 +256,7 @@ st.markdown(
 )
 st.caption(
     "Advisory only: suggests member agencies for an incoming donation. The sourcing team makes the call. "
-    "Agency data is **synthetic** until FBSJ's spreadsheet is loaded. "
+    f"Agency list: **{agency_source}**. "
     "On a phone? Use [quick entry](?view=quick)."
 )
 
@@ -216,9 +280,13 @@ def render_equity() -> None:
         "Sidebar filters are per-donation, so they aren't applied here."
     )
     n_logged = count_decisions(DECISIONS_PATH)
-    sources = {"Past donations (synthetic)": PAST_DONATIONS}
+    sources = {"Past donations (synthetic)": PAST_DONATIONS} if using_sample else {}
     if n_logged:
         sources["Decisions recorded in this tool"] = DECISIONS_PATH
+    if not sources:
+        st.info("With FBSJ's agency list, this tab replays the decisions recorded in this tool "
+                "(section 4 of Match a donation). None are recorded yet.")
+        return
     label = st.radio("Replay", list(sources), horizontal=True, key="eq_source")
     path = sources[label]
 
@@ -226,7 +294,7 @@ def render_equity() -> None:
     if sum(weights.values()) == 0:
         st.error("All weights are zero; raise at least one.")
         return
-    r = _replay(str(path), path.stat().st_mtime, tuple(sorted(weights.items())))
+    r = _replay(agency_source, str(path), path.stat().st_mtime, tuple(sorted(weights.items())), agencies)
     if not r["n"]:
         st.info("No recorded decisions placed with an agency yet.")
         return
@@ -256,7 +324,7 @@ def render_equity() -> None:
     pct = st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100)
     st.subheader("Where the #1 recommendation goes, by county")
     st.dataframe(
-        pd.DataFrame(rows), hide_index=True, use_container_width=True,
+        pd.DataFrame(rows), hide_index=True, width="stretch",
         column_config={k: pct for k in ("% of agencies", "% of staff picks", "% of #1 recommendations")},
     )
     most = max(rows, key=lambda x: x["% of #1 recommendations"] - x["% of agencies"])
@@ -274,7 +342,7 @@ def render_equity() -> None:
              "times ranked #1": c, "% of donations": _pct(c, r["n"])}
             for aid, c in r["top1_agency"].most_common(5)
         ]),
-        hide_index=True, use_container_width=True, column_config={"% of donations": pct},
+        hide_index=True, width="stretch", column_config={"% of donations": pct},
     )
     if r["filtered_out"]:
         st.caption(
@@ -385,7 +453,7 @@ with tab_match:
                         "weight": [rec.weights[k] for k in b.components],
                         "adds to total": [round(v, 3) for v in b.contributions.values()],
                     }),
-                    hide_index=True, use_container_width=True,
+                    hide_index=True, width="stretch",
                 )
 
     with st.expander(f"Excluded agencies ({len(rec.excluded)}) and why"):
@@ -396,7 +464,7 @@ with tab_match:
                      "why excluded": "; ".join(x.reasons)}
                     for x in rec.excluded
                 ]),
-                hide_index=True, use_container_width=True,
+                hide_index=True, width="stretch",
             )
         else:
             st.write("None: every agency passed the hard filters.")

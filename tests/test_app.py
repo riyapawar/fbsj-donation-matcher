@@ -18,6 +18,12 @@ def decisions_path(tmp_path):
     return tmp_path / "decisions.csv"
 
 
+@pytest.fixture(autouse=True)
+def sample_agencies_only(monkeypatch):
+    # Never pick up a real FBSJ spreadsheet that happens to be on this computer.
+    monkeypatch.setenv("MATCHER_PARTNER_MASTER", "no-such-file.xlsx")
+
+
 @pytest.fixture
 def at(monkeypatch, decisions_path):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
@@ -226,3 +232,47 @@ def test_quick_to_full_view_carries_donation(quick):
     name = top.split("**")[1].split(". ", 1)[1]
     assert any(name in m.value for m in quick.markdown if m.value.startswith("**1. "))
     assert quick.slider(key="w_distance").value == 0.30  # controls survive the quick view
+
+
+# --- FBSJ Partner Master ----------------------------------------------------------------
+
+
+@pytest.fixture
+def master_app(monkeypatch, decisions_path, tmp_path):
+    from test_partner_master import ROW
+    rows = [
+        {**ROW, "AgencyRef#": "900-P", "DeliveryZone": "6", "DistroDays": "M-F"},
+        {**ROW, "AgencyRef#": "901-P", "City": "Camden", "ZipCode": "08103", "County": "CA",
+         "CountyFullName": "Camden", "DeliveryZone": "1", "DistroDays": "Monday;Wednesday",
+         "Latitude": 39.93, "Longitude": -75.11},
+    ]
+    path = tmp_path / "pm.xlsx"
+    pd.DataFrame(rows).to_excel(path, index=False)
+    monkeypatch.setenv("MATCHER_PARTNER_MASTER", str(path))
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("MATCHER_DECISIONS_PATH", str(decisions_path))
+    monkeypatch.setattr("dotenv.load_dotenv", lambda *a, **k: None)
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.run()
+    assert not app.exception
+    return app
+
+
+def test_partner_master_is_used_and_zone_filter_works(master_app):
+    at = master_app
+    assert any("FBSJ Partner Master (2 agencies)" in c.value for c in at.caption)
+    at.text_input(key="f_location_zip").set_value("08103")
+    at.number_input(key="f_quantity_lbs").set_value(500.0)
+    at.date_input(key="f_available_date").set_value(MONDAY)
+    _submit(at)
+    at.run()
+    names = [m.value for m in at.markdown if m.value.startswith("**")]
+    assert any("901-P" in n for n in names) and any("900-P" in n for n in names)
+    at.multiselect(key="c_zones").set_value(["1"])
+    at.run()
+    names = [m.value for m in at.markdown if m.value.startswith("**")]
+    assert any("901-P" in n for n in names) and not any("900-P" in n for n in names)
+
+
+def test_equity_tab_with_partner_master_needs_recorded_decisions(master_app):
+    assert any("None are recorded yet" in i.value for i in master_app.info)

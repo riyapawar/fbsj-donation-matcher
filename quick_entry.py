@@ -177,6 +177,8 @@ _REASON_KINDS = [
 def reason_kind(reason: str) -> str:
     if reason.startswith("needs "):
         return "not enough fridge space" if "refrigerated" in reason else "not enough dry space"
+    if reason.startswith(("only household fridges", "no refrigerated storage")):
+        return "not enough fridge space"
     for prefix, label in _REASON_KINDS:
         if reason.startswith(prefix):
             return label

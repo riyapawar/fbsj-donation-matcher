@@ -29,8 +29,10 @@ def parse_weights(s: str | None) -> dict[str, float] | None:
     return {k: float(v) for k, v in (p.split("=") for p in s.split(","))}
 
 
-def run(agencies_path: Path, donations_path: Path, weights=None) -> dict:
-    agencies = load_agencies(agencies_path)
+def run(agencies_or_path, donations_path: Path, weights=None) -> dict:
+    """agencies_or_path: a list of Agency, or the path of an agencies CSV."""
+    agencies = (agencies_or_path if isinstance(agencies_or_path, list)
+                else load_agencies(agencies_or_path))
     by_id = {a.agency_id: a for a in agencies}
     df = pd.read_csv(donations_path, dtype={"location_zip": str})
     df = df.astype(object).where(df.notna(), None)

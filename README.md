@@ -76,14 +76,22 @@ Adding one in the app's Secrets turns them on, but anyone who can open the app w
 then spend that key. On the cloud, `data/decisions.csv` lives on a temporary disk shared
 by every viewer, and it's wiped on each redeploy.
 
-## Data: all synthetic for now
+## Data: FBSJ's Partner Master, or sample agencies
 
-`data/make_synthetic.py` generates 28 made-up agencies at real ZIPs in FBSJ's four
-counties, plus 80 past donations. In the past donations, the "chosen" agency comes
-from a simulated staffer, a different heuristic from the scorer. **So hit@k
-here only shows the pipeline runs end to end. It is not a measure of quality.**
-When Ashley's agency spreadsheet arrives, map its columns onto `Agency` in
-`matcher/schemas.py`, then regenerate `agencies.csv` from it.
+**FBSJ's agency list.** The app reads FBSJ's Partner Master export (`.xlsx`, one row per
+agency) with `matcher/partner_master.py`. It looks for `data/private/partner_master.xlsx`
+(gitignored, never pushed; set `MATCHER_PARTNER_MASTER` to use another path), and staff can
+also upload one from the sidebar, which is read in memory and not saved. Only the columns
+the matcher needs are read: contact names, phones, emails and street addresses are
+skipped. Capacity ranges ("1-2 Commercial", "3-5 pallets") become pallets through
+named constants at the top of that file; FBSJ should check them. Each agency's delivery
+zone, vehicle type and map location come from the sheet.
+
+**Sample agencies.** Without that file, the app uses `data/agencies.csv`: 28 made-up
+agencies at real ZIPs in FBSJ's four counties, from `data/make_synthetic.py`, plus 80 past
+donations. In the past donations, the "chosen" agency comes from a simulated staffer, a
+different heuristic from the scorer. **So hit@k here only shows the pipeline runs end to
+end. It is not a measure of quality.** The shared online demo uses this sample list.
 
 ## Eval (synthetic, default weights)
 
@@ -105,6 +113,9 @@ open, or run `python eval/run_eval.py --weights strategic_priority=0.1`, to comp
 - `docs/scoping_doc.md` is a placeholder. The team's scoping doc wasn't available.
 - ZIP distances are straight-line between approximate centroids (`matcher/geo.py`),
   not drive time.
+- The Partner Master has no last-delivery date, so with FBSJ's list the equity factor
+  treats every agency the same until decisions are recorded in the tool.
+- Freezer space isn't used yet: there's no frozen food category.
 - `accepts_categories` and `deliveries_per_month` are stored but not scored yet. The
   proposal's "community preferences" factor needs real data first: every synthetic
   agency has a blank `accepts_categories`, so scoring it now would change nothing.

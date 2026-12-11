@@ -37,6 +37,15 @@ FRIDGE_PALLETS_PER_WALK_IN = 3
 SIZE_HOUSEHOLDS = {"small": 75, "medium": 150, "large": 350, "extra large": 750, "2x large": 1000}
 COUNTY_CODES = {"CA": "Camden", "BU": "Burlington", "GL": "Gloucester", "SA": "Salem"}
 STRATEGIC_COUNTIES = {"Salem"}
+# FBSJ's six transportation delivery zones (from the Operations zone schedule).
+ZONES = {
+    "1": "Camden City, Burlington City",
+    "2": "Camden County (not Camden City)",
+    "3": "Gloucester County, Williamstown, Paulsboro",
+    "4": "Mt. Holly, Browns Mills, Pemberton",
+    "5": "Rest of Burlington County",
+    "6": "Salem County, Logan Township",
+}
 
 # Columns the loader reads. Everything else, including every contact column, is skipped.
 USE_COLUMNS = {
