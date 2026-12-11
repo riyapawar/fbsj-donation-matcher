@@ -150,3 +150,16 @@ def test_adjust_reports_unsupported():
     *_, msg = llm.interpret_adjustment("only if it won't rain", Constraints(), dict(DEFAULT_WEIGHTS),
                                        5, AGENCIES, fake)
     assert "weather" in msg
+
+
+def test_adjust_without_sharing_agencies_sends_no_agency_data():
+    fake = FakeClient({**{k: None for k in llm.ADJUST_SCHEMA["properties"]},
+                       "weights": {k: None for k in DEFAULT_WEIGHTS},
+                       "exclude_agency_ids": ["SECRET-ID"], "only_zones": ["2"], "summary": "Zone 2 only."})
+    agencies = [make_agency(agency_id="SECRET-ID", name="Hidden Pantry", delivery_zone="2")]
+    c, _, _, msg = llm.interpret_adjustment("only zone 2, and skip Hidden Pantry", Constraints(), DEFAULT_WEIGHTS,
+                                            5, agencies, fake, share_agencies=False)
+    sent = str(fake.calls[0]["messages"])
+    assert "SECRET-ID" not in sent and "Hidden Pantry" not in sent.replace("skip Hidden Pantry", "")
+    assert c.only_zones == ["2"] and c.exclude_agency_ids == []
+    assert "Exclude button" in msg

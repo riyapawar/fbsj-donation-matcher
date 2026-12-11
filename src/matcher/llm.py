@@ -225,21 +225,40 @@ def interpret_adjustment(
     top_k: int,
     agencies: list[Agency],
     client,
+    share_agencies: bool = True,
 ) -> tuple[Constraints, dict[str, float], int, str]:
     """Returns new (constraints, weights, top_k, message). Raises ValueError if
-    the model's changes don't validate, so the UI can say so and keep the old state."""
-    context = {
-        "current_constraints": constraints.model_dump(),
+    the model's changes don't validate, so the UI can say so and keep the old state.
+
+    share_agencies=False (FBSJ's real agency list: its data may not go to an outside AI)
+    sends only the county names and zone numbers, never agency ids or names, and
+    ignores any agency exclusions in the reply."""
+    if share_agencies:
+        context = {
+            "current_constraints": constraints.model_dump(),
+            "agencies": [{"agency_id": a.agency_id, "name": a.name, "county": a.county, "zone": a.delivery_zone}
+                         for a in agencies],
+        }
+    else:
+        context = {
+            "current_constraints": constraints.model_dump(exclude={"exclude_agency_ids"}),
+            "counties": sorted({a.county for a in agencies}),
+            "zones": sorted({a.delivery_zone for a in agencies if a.delivery_zone}),
+            "note": "Agency names and ids are not shared. To exclude a specific agency, staff use its "
+                    "Exclude button; leave exclude_agency_ids null.",
+        }
+    context |= {
         "current_weights": weights,
         "weight_meanings": WEIGHT_MEANINGS,
         "current_top_k": top_k,
-        "agencies": [{"agency_id": a.agency_id, "name": a.name, "county": a.county, "zone": a.delivery_zone}
-                     for a in agencies],
         "request": scrub(request),
     }
     out = _call_json(client, ADJUST_SYSTEM, json.dumps(context), ADJUST_SCHEMA)
 
     patch = {k: out[k] for k in Constraints.model_fields if out.get(k) is not None}
+    ignored_exclusion = False
+    if not share_agencies and "exclude_agency_ids" in patch:
+        ignored_exclusion = patch.pop("exclude_agency_ids") != constraints.exclude_agency_ids
     if "skip_delivered_within_days" in patch and patch["skip_delivered_within_days"] < 0:
         patch["skip_delivered_within_days"] = None
     known_ids = {a.agency_id for a in agencies}
@@ -268,4 +287,6 @@ def interpret_adjustment(
     message = (out.get("summary") or "").strip()
     if out.get("unsupported"):
         message = f"{message} (Couldn't do: {out['unsupported']})".strip()
+    if ignored_exclusion:
+        message = f"{message} (To exclude a specific agency, use its Exclude button.)".strip()
     return new_constraints, new_weights, int(new_top_k), message

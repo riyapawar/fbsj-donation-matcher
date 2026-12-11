@@ -105,6 +105,10 @@ def _replay(source: str, path: str, mtime: float, weights: tuple, _agencies: lis
 ss = st.session_state
 agencies, agency_source, agency_notes = _agency_list()
 using_sample = agency_source.startswith("sample")
+# FBSJ's rule: its agency data may not be sent to an outside AI. With the real list, the
+# AI still reads donation descriptions, but reasons come from the formula's templates and
+# chat adjustments see only county names and zone numbers.
+share_agencies_with_ai = using_sample
 zones = sorted({a.delivery_zone for a in agencies if a.delivery_zone})
 client = _client()
 
@@ -429,7 +433,7 @@ with tab_match:
                             rec.weights], sort_keys=True)
     reasons = ss.explain_cache.get(cache_key)
     if reasons is None:
-        if client and rec.ranked:
+        if client and rec.ranked and share_agencies_with_ai:
             with st.spinner("Writing reasons…"):
                 reasons = llm.explain_picks(rec, donation, client)
         else:
@@ -481,7 +485,8 @@ with tab_match:
     elif prompt := st.chat_input("e.g. skip anyone we delivered to this week, must have refrigeration"):
         ss.chat.append({"role": "user", "text": prompt})
         try:
-            c2, w2, k2, msg = llm.interpret_adjustment(prompt, constraints, weights, top_k, agencies, client)
+            c2, w2, k2, msg = llm.interpret_adjustment(prompt, constraints, weights, top_k, agencies, client,
+                                                       share_agencies=share_agencies_with_ai)
         except Exception as e:
             ss.chat.append({"role": "assistant", "text": f"I couldn't apply that ({e}). Nothing changed."})
         else:
