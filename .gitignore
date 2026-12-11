@@ -10,3 +10,8 @@ data/decisions.csv
 *.xlsx
 *.xls
 data/private/
+
+# LaTeX build files
+docs/transition/*.aux
+docs/transition/*.log
+docs/transition/*.out

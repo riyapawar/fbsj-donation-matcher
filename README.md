@@ -5,7 +5,10 @@ donation details from donors. This tool takes a donation and suggests the 3–5 
 agencies best able to take it, showing why each one ranked and why every other agency
 was excluded. It's advisory only: the sourcing team makes the call.
 
-See `CLAUDE.md` for the spec and `docs/` for the brief and the partner meeting notes.
+For FBSJ staff: start with the transition document,
+[`docs/transition/transition_document.pdf`](docs/transition/transition_document.pdf)
+(what it does, quick-start guide, setup, test results). Developers: see `CLAUDE.md` for
+the spec and `docs/` for the brief and partner notes.
 
 ## How it works
 
@@ -31,6 +34,9 @@ donation ──► hard filters ──► weighted score ──► top k + reaso
   the filters and weights, which are validated before the matcher reruns.
   Emails and phone numbers are stripped before any text is sent. Names can't be
   detected reliably, so the UI tells staff not to type them.
+  **With FBSJ's Partner Master loaded, no agency data goes to the AI** (FBSJ's data
+  terms): reasons come from the templates, and chat adjustments see only county names
+  and zone numbers.
 
 ## The app
 
