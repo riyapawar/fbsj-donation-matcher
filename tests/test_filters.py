@@ -205,3 +205,37 @@ def test_apply_filters_collects_all_reasons():
     kept, rejected = apply_filters(d, [bad, good])
     assert [a.agency_id for a in kept] == ["GOOD"]
     assert len(rejected) == 1 and len(rejected[0].reasons) == 3
+
+
+# monthly schedules ("3rd SA" in FBSJ's Partner Master)
+
+def test_day_tokens_for_a_date():
+    # Nov 21 2026 is the 3rd Saturday of the month; Nov 28 is the 4th and last.
+    assert f.day_tokens(date(2026, 11, 21)) == {"Sat", "Sat#3"}
+    assert f.day_tokens(date(2026, 11, 28)) == {"Sat", "Sat#4", "Sat#L"}
+
+
+def test_third_saturday_distribution_inside_window_passes():
+    d = make_donation(food_category="produce", perishable=True, shelf_life_days=5, pallets=1)
+    a = make_agency(days_open=["Sat#3"], distribution_days=["Sat#3"])
+    assert f.distributes_before_spoilage(d, a, C) is None  # Mon Nov 16 + 5 days reaches Sat Nov 21
+
+
+def test_fourth_saturday_outside_window_rejected_with_readable_days():
+    d = make_donation(food_category="produce", perishable=True, shelf_life_days=5, pallets=1)
+    a = make_agency(days_open=["Sat#4"], distribution_days=["Sat#4"])
+    reason = f.distributes_before_spoilage(d, a, C)
+    assert reason and "4th Sat" in reason
+
+
+def test_monthly_schedule_looks_beyond_one_week_for_shelf_stable():
+    d = make_donation(shelf_life_days=60)
+    a = make_agency(days_open=["Sat#L"], distribution_days=["Sat#L"])
+    assert f.open_before_shelf_life_ends(d, a, C) is None
+
+
+def test_unknown_day_token_rejected():
+    import pytest
+    from pydantic import ValidationError
+    with pytest.raises(ValidationError):
+        make_agency(days_open=["Saturday"])

@@ -28,14 +28,27 @@ class Constraints(BaseModel):
 Rule = Callable[[Donation, Agency, Constraints], "str | None"]
 
 
+# Schedules repeat at most monthly, so looking further ahead than this changes nothing.
+WINDOW_CAP_DAYS = 35
+
+
 def _window_dates(start: date, days: int) -> list[date]:
-    """Dates from start through start+days, inclusive. Capped at a week, since
-    open and distribution days repeat weekly."""
-    return [start + timedelta(i) for i in range(min(days, 6) + 1)]
+    """Dates from start through start+days, inclusive (capped at WINDOW_CAP_DAYS)."""
+    return [start + timedelta(i) for i in range(min(days, WINDOW_CAP_DAYS) + 1)]
 
 
-def _on(dates: list[date], weekdays: list[str]) -> list[date]:
-    return [x for x in dates if WEEKDAYS[x.weekday()] in weekdays]
+def day_tokens(x: date) -> set[str]:
+    """Every schedule token that matches date x: "Sat", "Sat#3", and "Sat#L" if it's the last one."""
+    wd = WEEKDAYS[x.weekday()]
+    out = {wd, f"{wd}#{(x.day - 1) // 7 + 1}"}
+    if (x + timedelta(7)).month != x.month:
+        out.add(f"{wd}#L")
+    return out
+
+
+def _on(dates: list[date], days: list[str]) -> list[date]:
+    wanted = set(days)
+    return [x for x in dates if day_tokens(x) & wanted]
 
 
 def days_since_delivery(d: Donation, a: Agency) -> int | None:
@@ -46,8 +59,16 @@ def days_since_delivery(d: Donation, a: Agency) -> int | None:
     return max(0, (d.available_date - a.last_fbsj_delivery_date).days)
 
 
+_ORDINAL = {"1": "1st", "2": "2nd", "3": "3rd", "4": "4th", "5": "5th", "L": "last"}
+
+
+def fmt_day(token: str) -> str:
+    wd, _, n = token.partition("#")
+    return f"{_ORDINAL[n]} {wd}" if n else wd
+
+
 def _fmt_days(days: list[str]) -> str:
-    return ", ".join(days) if days else "no days listed"
+    return ", ".join(fmt_day(d) for d in days) if days else "no days listed"
 
 
 # Built-in rules (from the FBSJ brief) ------------------------------------------
