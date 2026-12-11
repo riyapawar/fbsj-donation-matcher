@@ -37,8 +37,44 @@ def test_equity_longer_since_delivery_is_better():
 
 def test_delivery_burden_penalizes_fbsj_delivery_to_truckless_agency():
     d = make_donation(donor_can_deliver=False)
-    assert s.delivery_burden_score(d, make_agency(has_truck=False)) == 0.0
+    assert s.delivery_burden_score(d, make_agency(has_truck=False)) <= 0.5
     assert s.delivery_burden_score(d, make_agency(has_truck=True)) == 1.0
+
+
+def test_fbsj_delivery_burden_grows_with_trip_from_warehouse():
+    # FBSJ's own trucks: a nearby agency costs less of a truck's day than a far one.
+    d = make_donation(donor_can_deliver=False)
+    near = s.delivery_burden_score(d, make_agency(has_truck=False, zip="08110"))
+    far = s.delivery_burden_score(d, make_agency(has_truck=False, zip="08079"))
+    assert near == pytest.approx(0.5)
+    assert 0 < far < near
+
+
+def test_personal_vehicle_takes_half_a_pallet_not_more():
+    car = make_agency(has_truck=False, has_personal_vehicle=True)
+    small = make_donation(donor_can_deliver=False, pallets=1, quantity_lbs=600)
+    big = make_donation(donor_can_deliver=False, pallets=1, quantity_lbs=1800)
+    assert s.transport(small, car) == "agency car"
+    assert s.transport(big, car) == "FBSJ"
+    assert s.transport(make_donation(donor_can_deliver=False, pallets=2, quantity_lbs=900), car) == "FBSJ"
+
+
+def test_transport_order_donor_then_truck():
+    assert s.transport(make_donation(donor_can_deliver=True), make_agency(has_truck=False)) == "donor"
+    assert s.transport(make_donation(donor_can_deliver=False), make_agency(has_truck=True)) == "agency truck"
+
+
+def test_agency_map_location_used_when_known():
+    d = make_donation(location_zip="08110")
+    a = make_agency(zip="08079", lat=39.970, lon=-75.060)  # sits on the 08110 centroid
+    assert s.score(d, a).miles == pytest.approx(0, abs=0.01)
+
+
+def test_add_zip_centroids_never_overwrites():
+    from matcher.geo import ZIP_CENTROIDS, add_zip_centroids
+    before = ZIP_CENTROIDS["08110"]
+    assert add_zip_centroids({"08110": (0.0, 0.0)}) == []
+    assert ZIP_CENTROIDS["08110"] == before
 
 
 def test_delivery_burden_none_when_donor_delivers():

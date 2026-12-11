@@ -57,14 +57,38 @@ class UnknownZip(KeyError):
     pass
 
 
-def miles_between(zip_a: str, zip_b: str) -> float:
-    """Great-circle distance in miles between two ZIP centroids."""
+Point = tuple[float, float]
+
+# FBSJ warehouse, 1501 John Tipton Blvd, Pennsauken (ZIP 08110 centroid; close enough
+# for trip lengths measured in tens of miles).
+WAREHOUSE: Point = ZIP_CENTROIDS["08110"]
+
+
+def zip_point(zip_code: str) -> Point:
     try:
-        lat1, lon1 = ZIP_CENTROIDS[zip_a]
-        lat2, lon2 = ZIP_CENTROIDS[zip_b]
-    except KeyError as e:
-        raise UnknownZip(f"No centroid for ZIP {e.args[0]}; add it to matcher/geo.py") from None
+        return ZIP_CENTROIDS[zip_code]
+    except KeyError:
+        raise UnknownZip(f"No centroid for ZIP {zip_code}; add it to matcher/geo.py") from None
+
+
+def add_zip_centroids(points: dict[str, Point]) -> list[str]:
+    """Add centroids for ZIPs not listed above (e.g. the average location of the
+    agencies in a ZIP, from FBSJ's Partner Master). Never overwrites. Returns the ZIPs added."""
+    added = [z for z in points if z not in ZIP_CENTROIDS]
+    for z in added:
+        ZIP_CENTROIDS[z] = points[z]
+    return added
+
+
+def miles(p: Point, q: Point) -> float:
+    """Great-circle ("as the crow flies") distance in miles."""
+    (lat1, lon1), (lat2, lon2) = p, q
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dlat, dlon = p2 - p1, math.radians(lon2 - lon1)
     a = math.sin(dlat / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dlon / 2) ** 2
     return 3958.8 * 2 * math.asin(math.sqrt(a))
+
+
+def miles_between(zip_a: str, zip_b: str) -> float:
+    """Distance in miles between two ZIP centroids."""
+    return miles(zip_point(zip_a), zip_point(zip_b))

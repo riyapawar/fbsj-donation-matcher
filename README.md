@@ -21,8 +21,9 @@ donation ──► hard filters ──► weighted score ──► top k + reaso
   skip recent deliveries, require fridge/dock/truck, limit counties, exclude agencies.
 - **Soft score** is a weight-normalized sum of five 0–1 factors: distance, strategic
   priority area (Salem), equity (days since last FBSJ delivery), delivery burden
-  (FBSJ must deliver to an agency with no truck), and capacity fit (lbs per person
-  served). Weights live in `DEFAULT_WEIGHTS` and are sliders in the UI.
+  (no burden if the donor delivers or the agency can pick up with its own truck, or by
+  car for half a pallet or less; if FBSJ has to deliver, the farther the agency is from
+  the warehouse the lower the score), and capacity fit (lbs per person served). Weights live in `DEFAULT_WEIGHTS` and are sliders in the UI.
 - **The LLM** (`matcher/llm.py`) never ranks. It only (1) turns a free-text
   description into form fields that staff then confirm, (2) rewrites the template
   reasons in plain English, falling back to the template if its output doesn't match
@@ -87,7 +88,7 @@ When Ashley's agency spreadsheet arrives, map its columns onto `Agency` in
 ## Eval (synthetic, default weights)
 
 ```
-hit@3: 60.0%   hit@5: 76.2%
+hit@3: 55.0%   hit@5: 76.2%
 #1 picks by county: Salem 48, Gloucester 21, Camden 7, Burlington 4 (of 80)
 ```
 

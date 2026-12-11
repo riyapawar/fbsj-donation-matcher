@@ -36,6 +36,8 @@ def reason_for(a: Agency, b: ScoreBreakdown) -> str:
     """One-line, template-built reason. The LLM may rephrase it, but this is
     the source of truth and the fallback when no API key is configured."""
     parts = [f"{b.miles:.0f} mi away"]
+    if a.delivery_zone:
+        parts.append(f"delivery zone {a.delivery_zone}")
     if a.strategic_priority_area:
         parts.append(f"{a.county} County strategic priority")
     if b.days_since_delivery is None:
@@ -44,10 +46,12 @@ def reason_for(a: Agency, b: ScoreBreakdown) -> str:
         parts.append("FBSJ just delivered")
     else:
         parts.append(f"{b.days_since_delivery} days since last FBSJ delivery")
-    if b.fbsj_must_deliver:
-        parts.append("FBSJ would have to deliver")
-    elif a.has_truck:
-        parts.append("has its own truck")
+    if b.transport == "FBSJ":
+        parts.append(f"FBSJ would have to deliver ({b.warehouse_miles:.0f} mi from the warehouse)")
+    elif b.transport == "agency truck":
+        parts.append("can pick up with its own truck")
+    elif b.transport == "agency car":
+        parts.append("can pick up by car (half a pallet or less)")
     if b.lbs_per_person is not None:
         parts.append(f"~{b.lbs_per_person:.1f} lbs per person served")
     return "; ".join(parts)
