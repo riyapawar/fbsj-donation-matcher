@@ -65,6 +65,7 @@ class Agency(BaseModel):
     lat: float | None = None
     lon: float | None = None
     has_personal_vehicle: bool = False  # picks up in staff/volunteer cars
+    has_household_fridge: bool = False  # home-style fridges: cases, not pallets
     delivery_zone: str | None = None    # FBSJ transportation zone, 1-6
 
     @field_validator(
