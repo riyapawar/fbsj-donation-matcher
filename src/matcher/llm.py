@@ -185,7 +185,7 @@ WEIGHT_MEANINGS = {
     "distance": "Favor agencies close to the donation",
     "strategic_priority": "Favor FBSJ's strategic priority area (currently Salem County)",
     "equity": "Favor agencies that haven't had an FBSJ delivery in a while",
-    "delivery_burden": "Avoid donations FBSJ itself would have to truck to an agency with no truck",
+    "delivery_burden": "Avoid FBSJ having to truck it (no donor delivery, no agency truck, too big for a car), more so far from the warehouse",
     "capacity_fit": "Favor agencies whose people-served matches the donation size",
 }
 
@@ -197,6 +197,9 @@ ADJUST_SCHEMA = _object({
     "require_truck": _nullable("boolean", description="null = no change"),
     "only_counties": {"type": ["array", "null"], "items": {"type": "string"},
                       "description": "Full replacement list; [] clears it; null = no change."},
+    "only_zones": {"type": ["array", "null"], "items": {"type": "string"},
+                   "description": "FBSJ delivery zones '1'-'6' to limit to (e.g. where a truck already goes today); "
+                                  "full replacement list; [] clears it; null = no change."},
     "exclude_agency_ids": {"type": ["array", "null"], "items": {"type": "string"},
                            "description": "Full replacement list of excluded agency ids; null = no change."},
     "weights": _object({k: _nullable("number", description=f"{WEIGHT_MEANINGS[k]}. New weight >= 0; null = no change")
@@ -230,7 +233,8 @@ def interpret_adjustment(
         "current_weights": weights,
         "weight_meanings": WEIGHT_MEANINGS,
         "current_top_k": top_k,
-        "agencies": [{"agency_id": a.agency_id, "name": a.name, "county": a.county} for a in agencies],
+        "agencies": [{"agency_id": a.agency_id, "name": a.name, "county": a.county, "zone": a.delivery_zone}
+                     for a in agencies],
         "request": scrub(request),
     }
     out = _call_json(client, ADJUST_SYSTEM, json.dumps(context), ADJUST_SCHEMA)

@@ -239,3 +239,21 @@ def test_unknown_day_token_rejected():
     from pydantic import ValidationError
     with pytest.raises(ValidationError):
         make_agency(days_open=["Saturday"])
+
+
+# household fridges and delivery zones (Partner Master fields)
+
+def test_household_fridge_takes_cases_not_pallets():
+    cases = make_donation(food_category="dairy", perishable=True, shelf_life_days=7, pallets=0)
+    pallet = make_donation(food_category="dairy", perishable=True, shelf_life_days=7, pallets=1)
+    a = make_agency(refrigerated_storage_pallets=0, has_household_fridge=True)
+    assert f.refrigerated_capacity(cases, a, C) is None
+    assert "household" in f.refrigerated_capacity(pallet, a, C)
+
+
+def test_only_zones():
+    d = make_donation()
+    c = Constraints(only_zones=["2"])
+    assert f.county_and_exclusions(d, make_agency(delivery_zone="2"), c) is None
+    assert "zone 6" in f.county_and_exclusions(d, make_agency(delivery_zone="6"), c)
+    assert "no delivery zone" in f.county_and_exclusions(d, make_agency(), c)

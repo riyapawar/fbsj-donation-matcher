@@ -22,6 +22,7 @@ class Constraints(BaseModel):
     require_loading_dock: bool = False
     require_truck: bool = False
     only_counties: list[str] = []
+    only_zones: list[str] = []  # FBSJ delivery zones, e.g. the zone a truck is already going to today
     exclude_agency_ids: list[str] = []
 
 
@@ -111,10 +112,15 @@ def distributes_before_spoilage(d: Donation, a: Agency, c: Constraints) -> str |
 def refrigerated_capacity(d: Donation, a: Agency, c: Constraints) -> str | None:
     if not d.perishable:
         return None
-    needed = max(d.pallets, 1)
-    if a.refrigerated_storage_pallets < needed:
-        have = a.refrigerated_storage_pallets
-        return f"needs {needed} refrigerated pallet(s), has {have}" if have else "no refrigerated storage"
+    have = a.refrigerated_storage_pallets
+    if d.pallets == 0:  # cases: any fridge will do, household ones included
+        return None if have or a.has_household_fridge else "no refrigerated storage"
+    if have < d.pallets:
+        if have:
+            return f"needs {d.pallets} refrigerated pallet(s), has {have}"
+        if a.has_household_fridge:
+            return "only household fridges, no room for a pallet"
+        return "no refrigerated storage"
     return None
 
 
@@ -163,7 +169,7 @@ def not_recently_delivered(d: Donation, a: Agency, c: Constraints) -> str | None
 
 
 def staff_requirements(d: Donation, a: Agency, c: Constraints) -> str | None:
-    if c.require_refrigeration and a.refrigerated_storage_pallets == 0:
+    if c.require_refrigeration and a.refrigerated_storage_pallets == 0 and not a.has_household_fridge:
         return "staff required refrigeration"
     if c.require_loading_dock and not a.has_loading_dock:
         return "staff required a loading dock"
@@ -177,6 +183,9 @@ def county_and_exclusions(d: Donation, a: Agency, c: Constraints) -> str | None:
         return "excluded by staff"
     if c.only_counties and a.county.lower() not in {x.lower() for x in c.only_counties}:
         return f"in {a.county} County (staff limited to {', '.join(c.only_counties)})"
+    if c.only_zones and a.delivery_zone not in c.only_zones:
+        where = f"in delivery zone {a.delivery_zone}" if a.delivery_zone else "no delivery zone listed"
+        return f"{where} (staff limited to zone {', '.join(c.only_zones)})"
     return None
 
 
