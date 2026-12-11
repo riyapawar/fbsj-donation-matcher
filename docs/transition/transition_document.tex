@@ -1,112 +1,80 @@
 % FBSJ Donation Matcher: transition document (ENV 221 final project).
 % Build: pdflatex transition_document.tex   (run twice for references)
-% Anything in red [FILL IN: ...] still needs the team's input before submitting.
+% Anything marked [FILL IN: ...] still needs the team's input before submitting.
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage[scaled=0.95]{helvet}
-\renewcommand{\familydefault}{\sfdefault}
-\usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
-\usepackage{array}
 \usepackage{enumitem}
-\usepackage[dvipsnames]{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
-\usepackage{titlesec}
-\usepackage{caption}
 \usepackage{float}
-\usepackage[colorlinks=true,linkcolor=fbsjgreen,urlcolor=fbsjgreen]{hyperref}
+\usepackage{hyperref}
 
-\definecolor{fbsjgreen}{HTML}{008457}
-\definecolor{fbsjgold}{HTML}{F5C85B}
-\definecolor{fbsjred}{HTML}{9D0620}
-\definecolor{lightgreen}{HTML}{E6F3EE}
+\newcommand{\fillin}[1]{\textbf{[FILL IN: #1]}}
+\newcommand{\ui}[1]{``#1''}  % names of buttons and labels in the app
 
-\newcommand{\fillin}[1]{\textcolor{red}{\textbf{[FILL IN: #1]}}}
-\newcommand{\ui}[1]{\textbf{#1}}  % names of buttons and labels in the app
-
-\titleformat{\section}{\large\bfseries\color{fbsjgreen}}{\thesection.}{0.5em}{}
-\titlespacing*{\section}{0pt}{9pt}{3pt}
-\titleformat{\subsection}{\normalsize\bfseries}{}{0em}{}
-\titlespacing*{\subsection}{0pt}{5pt}{1pt}
-\setlist{itemsep=1pt,topsep=2pt,parsep=0pt,leftmargin=1.4em}
-\setlength{\parskip}{3pt}
-\setlength{\parindent}{0pt}
-\captionsetup{font=small,labelfont=bf,skip=3pt}
-\renewcommand{\arraystretch}{1.15}
+\setlist{itemsep=1pt,topsep=3pt}
 
 \begin{document}
 
-%% ---------------------------------------------------------------- header
-{\color{fbsjgreen}\rule{\linewidth}{4pt}}\vspace{2pt}
+\begin{center}
+{\Large\bfseries FBSJ Donation Matcher: Transition Document}
+\end{center}
 
-{\LARGE\bfseries FBSJ Donation Matcher}\\[2pt]
-{\large Transition document for the Food Sourcing team}
+\noindent\textbf{Team:} Riya Pawar, Bella Raichelson, Ella Friel, James Beacham (Princeton ENV 221) \textbullet{} \textbf{Partner:} Food Bank of South Jersey (FBSJ), Food Sourcing team
 
-\vspace{4pt}
-\begin{tabularx}{\linewidth}{@{}>{\bfseries}l X@{}}
-Partner & Food Bank of South Jersey (FBSJ), Supply Chain: Food Sourcing \\
-Team & Riya Pawar, Bella Raichelson, Ella Friel, James Beacham (Princeton ENV 221, AI for Global Good) \\
-Prototype & Code: \url{https://github.com/riyapawar/fbsj-donation-matcher} \\
- & Online demo (sample agencies only): \fillin{Streamlit app link, from share.streamlit.io} \\
- & Demo video: \fillin{link to fbsj\_demo\_hd.mp4 in the shared folder} \\
-Access & Edit access to the code for both instructors and FBSJ: \fillin{GitHub usernames added as collaborators}. \\
-\end{tabularx}
-{\color{fbsjgreen}\rule{\linewidth}{1pt}}
+\noindent\textbf{Links:} code, \url{https://github.com/riyapawar/fbsj-donation-matcher} \textbullet{} online demo (sample agencies only), \fillin{Streamlit link} \textbullet{} demo video, \fillin{link}. Edit access to the code is granted to FBSJ and both instructors: \fillin{GitHub usernames}.
 
 %% ---------------------------------------------------------------- 1
 \section{Partner, problem, and impact}
 
-\textbf{Time lost is food lost.} The Food Bank of South Jersey, a Feeding America member based in Pennsauken, moved nearly 25 million pounds of food in 2025 through about 300 partner agencies in Burlington, Camden, Gloucester and Salem counties. Many donations are one-off ``opportunities'': a rejected truckload of produce, a store clearing a cooler. The case that comes up most for Food Sourcing is matching that donation \emph{directly} with an agency, bypassing the warehouse.
+Time lost is food lost. The Food Bank of South Jersey, a Feeding America member based in Pennsauken, moved nearly 25 million pounds of food in 2025 through about 300 partner agencies in Burlington, Camden, Gloucester and Salem counties. Many donations are one-off ``opportunities'': a rejected truckload of produce, a store clearing a cooler. The case that comes up most for Food Sourcing is matching that donation \emph{directly} with an agency, bypassing the warehouse.
 
 Today a staffer works through the Partner Master spreadsheet by hand, checking each agency: is it open before the food spoils, does it have fridge space, can it unload the truck, does it want this food, and would FBSJ have to deliver? FBSJ's brief says the reply to a donor ``may be hours,'' the workload peaks mid-month, and Operations staff are often away from their desks. Perishable food does not wait. Food also tends to flow to the agencies that are closest or always have room, while FBSJ's strategic priority is Salem County.
 
-\textbf{What changes.} The Donation Matcher checks every agency in under a tenth of a second and returns a ranked list of 3 to 5, each with a one-line reason, plus every agency it ruled out and why. On FBSJ's 167 agencies it rules out about 113 per donation. We have not yet measured staff time with FBSJ; we expect the hours-long check to become a few minutes of review. A person always makes the final call. This supports \textbf{SDG 2} (Zero Hunger), by moving more food to underserved areas, and \textbf{SDG 12.3} (halve food waste), by placing perishables before they spoil.
+The Donation Matcher checks every agency in under a tenth of a second and returns a ranked list of 3 to 5, each with a one-line reason, plus every agency it ruled out and why. On FBSJ's 167 agencies it rules out about 113 per donation. We have not yet measured staff time with FBSJ; we expect the hours-long check to become a few minutes of review. A person always makes the final call. This supports SDG 2 (Zero Hunger), by moving more food to underserved areas, and SDG 12.3 (halve food waste), by placing perishables before they spoil.
 
 %% ---------------------------------------------------------------- 2
 \section{How it works}
 
-The tool has four steps. \textbf{Only step 1 uses AI.} The ranking in steps 2 and 3 is a fixed set of rules and points, so the same donation always gives the same answer, and every result can be explained.
+The tool has four steps, and only the first uses AI. The ranking in steps 2 and 3 is a fixed set of rules and points, so the same donation always gives the same answer, and every result can be explained.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  box/.style={draw=fbsjgreen, line width=0.8pt, rounded corners=3pt, align=center, text width=3.15cm, minimum height=1.55cm, font=\small},
-  ai/.style={box, fill=fbsjgold!35},
-  rule/.style={box, fill=lightgreen},
-  person/.style={box, fill=white},
-  arr/.style={-{Stealth[length=2.2mm]}, line width=0.9pt, fbsjgreen}]
+  box/.style={draw, align=center, text width=3.15cm, minimum height=1.55cm, font=\small},
+  ai/.style={box}, rule/.style={box}, person/.style={box},
+  arr/.style={-{Stealth[length=2mm]}}]
 \node[ai] (a) {\textbf{1. Read}\\AI turns the staffer's description into form fields. Staff check them.};
 \node[rule, right=0.35cm of a] (b) {\textbf{2. Rule out}\\Fixed rules cross off agencies that can't take it, with a reason.};
 \node[rule, right=0.35cm of b] (c) {\textbf{3. Rank}\\A points formula scores the rest. No AI.};
 \node[person, right=0.35cm of c] (d) {\textbf{4. Decide}\\Staff adjust, call the agency, and log where it went.};
 \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
 \end{tikzpicture}
-\caption{From a donation offer to a short list. Gold: AI. Green: fixed rules. White: people.}
+\caption{From a donation offer to a short list. Only step 1 uses AI.}
 \end{figure}
 
-\textbf{1. Read (AI, optional).} Staff type or dictate the offer as the donor describes it (``2 pallets of romaine, good for 3 days, no liftgate''). Claude, an AI model from Anthropic, fills in the form: ZIP, food type, pounds, pallets, shelf life, condition, truck details. Phone numbers and emails are removed first. Staff check the form, or fill it in by hand.
+\textit{1. Read (AI, optional).} Staff type or dictate the offer as the donor describes it (``2 pallets of romaine, good for 3 days, no liftgate''). Claude, an AI model from Anthropic, fills in the form: ZIP, food type, pounds, pallets, shelf life, condition, truck details. Phone numbers and emails are removed first. Staff check the form, or fill it in by hand.
 
-\textbf{2. Rule out (fixed rules).} An agency is crossed off, with every reason listed, if it declines that food; isn't open or doesn't distribute before the food spoils (it reads FBSJ's shorthand such as ``2nd TH; 4th TH''); lacks fridge or dry pallet space (household fridges take cases, not pallets); can't unload the donor's truck; or fails a filter staff set (skip recent deliveries, must have a dock or truck, certain counties or delivery zones, exclude an agency).
+\textit{2. Rule out (fixed rules).} An agency is crossed off, with every reason listed, if it declines that food; isn't open or doesn't distribute before the food spoils (it reads FBSJ's shorthand such as ``2nd TH; 4th TH''); lacks fridge or dry pallet space (household fridges take cases, not pallets); can't unload the donor's truck; or fails a filter staff set (skip recent deliveries, must have a dock or truck, certain counties or delivery zones, exclude an agency).
 
-\textbf{3. Rank (points, no AI).} Each remaining agency gets 0--1 points on five factors, weighted by sliders staff can move: \textbf{distance} from the donation; \textbf{Salem County} (strategic priority); \textbf{equity} (days since its last FBSJ delivery); \textbf{who moves it} (full points if the donor delivers or the agency picks up with its own truck, or by car for half a pallet or less; if FBSJ must deliver, fewer points the farther the agency is from the warehouse); and \textbf{size fit} (pounds per household served).
+\textit{3. Rank (points, no AI).} Each remaining agency gets 0--1 points on five factors, weighted by sliders staff can move: distance from the donation; Salem County (strategic priority); equity (days since its last FBSJ delivery); who moves it (full points if the donor delivers or the agency picks up with its own truck, or by car for half a pallet or less; if FBSJ must deliver, fewer points the farther the agency is from the warehouse); and size fit (pounds per household served).
 
-\textbf{4. Decide (people).} Staff can exclude an agency and re-run, add a filter, or ask in plain words (``only zone 2 today''), which the AI turns into filter changes, never a ranking. Staff call the agency (the tool never contacts anyone) and record where the food went.
+\textit{4. Decide (people).} Staff can exclude an agency and re-run, add a filter, or ask in plain words (``only zone 2 today''), which the AI turns into filter changes, never a ranking. Staff call the agency (the tool never contacts anyone) and record where the food went.
 
-\textbf{Data.} Agencies come from FBSJ's \textbf{Partner Master} export (schedules, refrigeration, pallet capacity, vehicles, dock and liftgate, households served, delivery zone, map location). Contact names, phones, emails and addresses are never loaded, and under FBSJ's data terms \textbf{no agency data is sent to the AI}. Without the Partner Master, the tool uses 28 made-up sample agencies, as the online demo does.
+\textit{Data.} Agencies come from FBSJ's Partner Master export (schedules, refrigeration, pallet capacity, vehicles, dock and liftgate, households served, delivery zone, map location). Contact names, phones, emails and addresses are never loaded, and under FBSJ's data terms no agency data is sent to the AI. Without the Partner Master, the tool uses 28 made-up sample agencies, as the online demo does.
 
-\textbf{Why AI fits, and where it doesn't.} Offers arrive as messy speech and text, which AI reads well. Choosing an agency involves trade-offs FBSJ needs to see and argue with, so that part stays plain rules and points. A phone view opens automatically for staff away from their desks.
+\textit{Why AI fits, and where it doesn't.} Offers arrive as messy speech and text, which AI reads well. Choosing an agency involves trade-offs FBSJ needs to see and argue with, so that part stays plain rules and points. A phone view opens automatically for staff away from their desks.
 
 %% ---------------------------------------------------------------- 3
 \section{Maintenance and handoff}
 
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.3cm}@{}}
 \toprule
-\textbf{Part} & \textbf{Lives in / owner} & \textbf{What needs updating} & \textbf{Cost} \\
+Part & Lives in / owner & What needs updating & Cost \\
 \midrule
 Code & GitHub (public), Riya's account; transfer to FBSJ (Settings $\rightarrow$ Transfer) or add FBSJ staff. & Settings are named at the top of \texttt{scoring.py} and \texttt{partner\_master.py}; run the tests after changes. & Free \\
 Agency list & FBSJ's Partner Master; stays at FBSJ, never on GitHub. & Re-export monthly; upload in the sidebar or save as \texttt{data/private/partner\_master.xlsx}. & Free \\
@@ -115,18 +83,18 @@ AI (optional) & FBSJ's own Anthropic API key, in a \texttt{.env} file. & Without
 \bottomrule
 \end{tabularx}
 
-\textbf{What will break.} A renamed Partner Master column reads as blank (check the sidebar's notes after each export). Software versions are pinned, so nothing changes unless someone upgrades. If Anthropic retires the model, set \texttt{MATCHER\_MODEL} in \texttt{.env}. Setup and fixes: Appendix C.
+What will break: A renamed Partner Master column reads as blank (check the sidebar's notes after each export). Software versions are pinned, so nothing changes unless someone upgrades. If Anthropic retires the model, set \texttt{MATCHER\_MODEL} in \texttt{.env}. Setup and fixes: Appendix C.
 
 %% ---------------------------------------------------------------- 4
 \section{Quick-start guide}
 
-\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
-\item \textbf{Open the app.} On a computer, open the app's link; on a phone, the short \ui{quick entry} form opens by itself. Check the line under the green header: it should say \ui{Agency list: FBSJ Partner Master}. If it says \ui{sample agencies}, use \ui{Load FBSJ's Partner Master (.xlsx)} at the bottom of the left sidebar.
-\item \textbf{Enter the donation.} Open \ui{Describe it in words}, type or paste what the donor said, and click \ui{Fill the form from this}. Never include donor names, phone numbers or emails. \textbf{Check every field in the form}, especially the date, pallets and shelf life, then click \ui{Find agencies}.
-\item \textbf{Read the short list.} Each card shows the agency, its score and why it ranked. \ui{Why this score} shows the points per factor. Open \ui{Excluded agencies} to see who was ruled out and why; if a reason looks wrong, the Partner Master may be out of date.
-\item \textbf{Adjust if needed.} If you know an agency can't take it, click \ui{Exclude and re-run}. Use the sidebar to require a dock or truck, skip recent deliveries, or limit to the \ui{delivery zones} a truck is already going to. You can also type a request (``skip anyone we delivered to this week'').
-\item \textbf{Make the call.} Contact the agency as you normally would; the tool never contacts anyone.
-\item \textbf{Record the decision.} Under \ui{4. Record the decision}, choose where the donation went, or \ui{Not placed}. Add a short reason if it wasn't the \#1 pick, without names. These records feed the \ui{Equity check} tab and show how well the suggestions work.
+\begin{enumerate}
+\item Open the app. On a computer, open the app's link; on a phone, the short \ui{quick entry} form opens by itself. Check the line under the green header: it should say \ui{Agency list: FBSJ Partner Master}. If it says \ui{sample agencies}, use \ui{Load FBSJ's Partner Master (.xlsx)} at the bottom of the left sidebar.
+\item Enter the donation. Open \ui{Describe it in words}, type or paste what the donor said, and click \ui{Fill the form from this}. Never include donor names, phone numbers or emails. Check every field in the form, especially the date, pallets and shelf life, then click \ui{Find agencies}.
+\item Read the short list. Each card shows the agency, its score and why it ranked. \ui{Why this score} shows the points per factor. Open \ui{Excluded agencies} to see who was ruled out and why; if a reason looks wrong, the Partner Master may be out of date.
+\item Adjust if needed. If you know an agency can't take it, click \ui{Exclude and re-run}. Use the sidebar to require a dock or truck, skip recent deliveries, or limit to the \ui{delivery zones} a truck is already going to. You can also type a request (``skip anyone we delivered to this week'').
+\item Make the call. Contact the agency as you normally would; the tool never contacts anyone.
+\item Record the decision. Under \ui{4. Record the decision}, choose where the donation went, or \ui{Not placed}. Add a short reason if it wasn't the \#1 pick, without names. These records feed the \ui{Equity check} tab and show how well the suggestions work.
 \end{enumerate}
 
 \begin{figure}[H]
@@ -139,26 +107,26 @@ AI (optional) & FBSJ's own Anthropic API key, in a \texttt{.env} file. & Without
 %% ---------------------------------------------------------------- 5
 \section{Testing and partner feedback}
 
-\textbf{Automated checks.} 131 automated tests cover every rule and scoring factor, the Partner Master reader, the privacy filters and the app screens. All pass.
+131 automated tests cover every rule and scoring factor, the Partner Master reader, the privacy filters and the app screens. All pass.
 
-\textbf{On FBSJ's Partner Master} (167 agencies; FBSJ anonymized names and contacts), using 80 sample donations:
+On FBSJ's Partner Master (167 agencies; FBSJ anonymized names and contacts), using 80 sample donations:
 \begin{itemize}
 \item 100\% of donations got at least 1 match and 96\% got at least 3. About 113 of 167 agencies were ruled out per donation, every one with a reason. Each run took about 18 ms.
-\item \textbf{The Salem setting matters a lot.} At the default weight (0.20), 82\% of \#1 picks went to Salem agencies, which are 8\% of the list. At 0.10, the share was 45\%; at 0, 10\%. The average distance to the \#1 pick was 18, 8 and 4 miles. How hard to push Salem is FBSJ's decision; the \ui{Equity check} tab shows the effect of any setting.
+\item The Salem setting matters a lot. At the default weight (0.20), 82\% of \#1 picks went to Salem agencies, which are 8\% of the list. At 0.10, the share was 45\%; at 0, 10\%. The average distance to the \#1 pick was 18, 8 and 4 miles. How hard to push Salem is FBSJ's decision; the \ui{Equity check} tab shows the effect of any setting.
 \end{itemize}
 
-\textbf{Against FBSJ's real pickup pairings.} For 119 store-to-agency pairings in FBSJ's Retail Partner Master, we entered a typical small store donation. The paired agency was \emph{ruled out} in 61, almost all because the sheet lists distribution days, not pickup days. It ranked in the top 5 in 12\% of cases at default settings, 21\% with no Salem push, 29\% on distance alone. Standing pickups are set mostly by distance, so this isn't the tool's target, but it exposed the biggest weakness: schedule data.
+We also tested against FBSJ's real pickup pairings. For 119 store-to-agency pairings in FBSJ's Retail Partner Master, we entered a typical small store donation. The paired agency was \emph{ruled out} in 61, almost all because the sheet lists distribution days, not pickup days. It ranked in the top 5 in 12\% of cases at default settings, 21\% with no Salem push, 29\% on distance alone. Standing pickups are set mostly by distance, so this isn't the tool's target, but it exposed the biggest weakness: schedule data.
 
-\textbf{What it gets wrong, and when a person must check.}
+What it gets wrong, and when a person must check:
 \begin{itemize}
-\item \textbf{Schedules:} 128 of 167 agencies have no \emph{ReceivingNotes}, so the tool assumes they receive only on distribution days and can wrongly rule them out. Glance at the excluded list.
-\item \textbf{Capacity is estimated} from ranges (``1--2 Commercial'' fridges = 1 pallet); 32 agencies list no pallet capacity.
-\item \textbf{Equity is flat} until decisions are recorded: the sheet has no last-delivery date.
-\item \textbf{Distance is a straight line}; truck capacity, the zone calendar and food preferences aren't used yet.
-\item \textbf{The AI form fill can misread} (once it put the date into Notes). Check the form every time.
+\item Schedules: 128 of 167 agencies have no \emph{ReceivingNotes}, so the tool assumes they receive only on distribution days and can wrongly rule them out. Glance at the excluded list.
+\item Capacity is estimated from ranges (``1--2 Commercial'' fridges = 1 pallet); 32 agencies list no pallet capacity.
+\item Equity is flat until decisions are recorded: the sheet has no last-delivery date.
+\item Distance is a straight line; truck capacity, the zone calendar and food preferences aren't used yet.
+\item The AI form fill can misread (once it put the date into Notes). Check the form every time.
 \end{itemize}
 
-\textbf{Partner feedback.} During our Nov 6 site visit, FBSJ staff tried a live demo. \fillin{one or two sentences on what staff said or asked}. Changes we made from FBSJ's input: a phone view (Operations staff are often away from their desks); a focus on direct matching, a half-pallet limit for personal vehicles, and trips measured from the warehouse (FBSJ's Nov 30 email); a delivery-zone filter (Operations' zone schedule); and no agency data sent to the AI (FBSJ's data terms).
+Partner feedback: during our Nov 6 site visit, FBSJ staff tried a live demo. They liked being able to change the weights with the sliders, and they were curious about the \ui{Equity check} tab, which we had added after FBSJ told us Salem County agencies were not getting enough visits. Other changes we made from FBSJ's input: a phone view (Operations staff are often away from their desks); a focus on direct matching, a half-pallet limit for personal vehicles, and trips measured from the warehouse (FBSJ's Nov 30 email); a delivery-zone filter (Operations' zone schedule); and no agency data sent to the AI (FBSJ's data terms).
 After handoff we asked FBSJ to try the updated version. \fillin{their response, or ``No response before the deadline''}.
 
 %% ---------------------------------------------------------------- 6
@@ -177,8 +145,8 @@ After handoff we asked FBSJ to try the updated version. \fillin{their response, 
 %% ---------------------------------------------------------------- 7
 \section{Next steps}
 \begin{itemize}
-\item \textbf{Add pickup/receiving days and last FBSJ delivery dates} to the Partner Master: the largest accuracy gain, and it makes the equity factor work.
-\item \textbf{FBSJ sets the Salem weight}, then records two weeks of decisions to measure how often staff pick from the top 3.
+\item Add pickup/receiving days and last FBSJ delivery dates to the Partner Master: the largest accuracy gain, and it makes the equity factor work.
+\item FBSJ sets the Salem weight, then records two weeks of decisions to measure how often staff pick from the top 3.
 \item Use the zone delivery calendar and daily truck capacity to suggest agencies on today's routes.
 \item Add food preferences (culturally appropriate items, ``won't take beets''), frozen food, and drive times; connect to ``Fred,'' FBSJ's donor intake assistant.
 \end{itemize}
@@ -190,15 +158,13 @@ After handoff we asked FBSJ to try the updated version. \fillin{their response, 
 %% ================================================================= appendices
 \clearpage
 \appendix
-\renewcommand{\thesection}{\Alph{section}}
-\titleformat{\section}{\large\bfseries\color{fbsjgreen}}{Appendix \thesection.}{0.5em}{}
 
 \section{Test log}
 
-\subsection{A1. Automated tests (\texttt{python -m pytest}): 131 passed}
+\subsection*{A1. Automated tests (\texttt{python -m pytest}): 131 passed}
 Rules: food type, open before expiry, distributes before spoilage (including monthly schedules such as ``3rd Sat''), fridge space (pallets vs.\ household fridges), dry space, unloading, 54 ft trailer, recent deliveries, staff requirements, counties, zones, exclusions. Scoring: each factor, weight normalization, warehouse trip length, personal-vehicle limit, map locations. Partner Master reader: schedule shorthand, capacity ranges, contact columns never read, closed agencies skipped. AI layer (with a fake AI, no internet): contact info never sent, agency data never sent when the Partner Master is loaded, bad AI replies rejected. App: full flow, filters, exclude and re-run, recording decisions, phone view, Partner Master loading and the zone filter.
 
-\subsection{A2. FBSJ Partner Master, 80 sample donations (Dec 11, 2026)}
+\subsection*{A2. FBSJ Partner Master, 80 sample donations (Dec 11, 2026)}
 \begin{tabular}{@{}lccc@{}}
 \toprule
 Salem weight & 0.20 (default) & 0.10 & 0 \\
@@ -213,7 +179,7 @@ Different agencies ever ranked \#1 & 17 & 25 & 38 \\
 
 Most common rule-out reasons (counted across all 80 donations): no distribution day within the shelf life (3,201), not open before it expires (3,061), only household fridges for a pallet (2,442), pallets need a dock or liftgate (1,342), not enough refrigerated pallets (936), no refrigeration (748).
 
-\subsection{A3. FBSJ Retail Partner Master pairings (119 usable of 217)}
+\subsection*{A3. FBSJ Retail Partner Master pairings (119 usable of 217)}
 Test donation: mixed perishable food, 300 lbs, no pallet, good for 3 days, agency picks up, on the pairing's pickup weekday. The paired agency was ruled out in 61 of 119 (no distribution day in time: 54; not open: 51; no refrigeration: 8).
 
 \begin{tabular}{@{}lccc@{}}
@@ -226,7 +192,7 @@ Distance only & 28\% & 29\% & 37\% \\
 \bottomrule
 \end{tabular}
 
-\subsection{A4. Stability and sample data}
+\subsection*{A4. Stability and sample data}
 On the 28 sample agencies: changing every weight at random by up to $\pm$50\% kept the same \#1 pick 74\% of the time, and the original \#1 stayed in the top 3 94\% of the time. In 20 of 80 donations, the top two scores were within 0.02, so treat close scores as ties. The sample history's ``staff picks'' are simulated, so its hit rate (top 3: 55\%) only shows the pipeline runs, not quality.
 
 \clearpage
@@ -257,16 +223,16 @@ On the 28 sample agencies: changing every weight at random by up to $\pm$50\% ke
 \end{figure}
 
 \section{Setup and troubleshooting}
-\textbf{One-time setup on an FBSJ computer} (needs Python 3.11 or newer from python.org, and someone comfortable with a command prompt):
+One-time setup on an FBSJ computer (needs Python 3.11 or newer from python.org, and someone comfortable with a command prompt):
 \begin{enumerate}
 \item Download the code from the GitHub link (\ui{Code} $\rightarrow$ \ui{Download ZIP}) and unzip it.
 \item In a command prompt in that folder: \texttt{python -m venv .venv}, then \texttt{.venv\textbackslash Scripts\textbackslash pip install -r requirements.txt}.
 \item Optional AI: copy \texttt{.env.example} to \texttt{.env} and paste the Anthropic API key after \texttt{ANTHROPIC\_API\_KEY=}. Never share or upload this file.
 \item Optional: save the Partner Master export as \texttt{data\textbackslash private\textbackslash partner\_master.xlsx} so it loads automatically.
 \end{enumerate}
-\textbf{Every day:} \texttt{.venv\textbackslash Scripts\textbackslash streamlit run app.py} opens the app in the browser. Phones on the same network can use the ``Network URL'' it prints.
+Every day: \texttt{.venv\textbackslash Scripts\textbackslash streamlit run app.py} opens the app in the browser. Phones on the same network can use the ``Network URL'' it prints.
 
-\textbf{If something goes wrong:}
+If something goes wrong:
 \begin{itemize}
 \item \emph{No ``Describe it in words'' box:} there's no API key, or it has expired. Fill in the form by hand, or update \texttt{.env}.
 \item \emph{``ZIP not in the distance table'':} the donation ZIP is outside the known area. Use the nearest agency ZIP, or add the ZIP to \texttt{src/matcher/geo.py}.
@@ -278,9 +244,9 @@ On the 28 sample agencies: changing every weight at random by up to $\pm$50\% ke
 \section{AI instructions (prompts)}
 The model is \texttt{claude-sonnet-5-5} by default. Every reply must match a fixed answer format, and the code rejects anything else.
 \begin{itemize}
-\item \textbf{Read a donation:} ``You extract logistics fields from a food bank staffer's description of an incoming donation. Only record what is stated or directly implied (e.g.\ `fresh chicken' is protein and perishable). Use null for anything not stated. Do not guess numbers. Convert relative dates using today's date. Never put people's names, phone numbers, or emails in any field.''
-\item \textbf{Write reasons} (sample agencies only): ``You write short reasons for a food bank sourcing team. The ranking is already decided by a scoring formula; do not change or second-guess the order. For each agency write one sentence (under 30 words) using only the facts provided, leading with what most helped its score. No numbers that aren't in the facts.'' If the reply doesn't match the picks, the formula's own wording is shown instead.
-\item \textbf{Turn a request into filter changes:} ``You translate a food bank staffer's request into changes to a matching tool's filters and weights. You cannot rank agencies yourself, only change the controls. Use null for anything that should not change. Weights are relative (they get normalized), so `prioritize X more' means raise X, e.g.\ double it. If the request can't be expressed with the controls, change nothing and explain in `unsupported'.''
+\item Read a donation: ``You extract logistics fields from a food bank staffer's description of an incoming donation. Only record what is stated or directly implied (e.g.\ `fresh chicken' is protein and perishable). Use null for anything not stated. Do not guess numbers. Convert relative dates using today's date. Never put people's names, phone numbers, or emails in any field.''
+\item Write reasons (sample agencies only): ``You write short reasons for a food bank sourcing team. The ranking is already decided by a scoring formula; do not change or second-guess the order. For each agency write one sentence (under 30 words) using only the facts provided, leading with what most helped its score. No numbers that aren't in the facts.'' If the reply doesn't match the picks, the formula's own wording is shown instead.
+\item Turn a request into filter changes: ``You translate a food bank staffer's request into changes to a matching tool's filters and weights. You cannot rank agencies yourself, only change the controls. Use null for anything that should not change. Weights are relative (they get normalized), so `prioritize X more' means raise X, e.g.\ double it. If the request can't be expressed with the controls, change nothing and explain in `unsupported'.''
 \end{itemize}
 
 \end{document}
