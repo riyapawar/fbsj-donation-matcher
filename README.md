@@ -5,9 +5,10 @@ donation details from donors. This tool takes a donation and suggests the 3–5 
 agencies best able to take it, showing why each one ranked and why every other agency
 was excluded. It's advisory only: the sourcing team makes the call.
 
-For FBSJ staff: start with the transition document,
-[`docs/transition/transition_document.pdf`](docs/transition/transition_document.pdf)
-(what it does, quick-start guide, setup, test results). Developers: see `CLAUDE.md` for
+For FBSJ staff: start with the transition document, shared with FBSJ as a PDF
+(what it does, quick-start guide, setup, test results). Its LaTeX source is
+[`docs/transition/transition_document.tex`](docs/transition/transition_document.tex)
+(build with `pdflatex`). Developers: see `CLAUDE.md` for
 the spec and `docs/` for the brief and partner notes.
 
 ## How it works

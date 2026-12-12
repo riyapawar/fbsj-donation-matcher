@@ -24,9 +24,11 @@
 {\Large\bfseries FBSJ Donation Matcher: Transition Document}
 \end{center}
 
-\noindent\textbf{Team:} Riya Pawar, Bella Raichelson, Ella Friel, James Beacham (Princeton ENV 221) \textbullet{} \textbf{Partner:} Food Bank of South Jersey (FBSJ), Food Sourcing team
+\noindent\textbf{Team:} Riya Pawar, Bella Raichelson, Ella Friel, James Beacham (Princeton ENV 221)
 
-\noindent\textbf{Links:} code, \url{https://github.com/riyapawar/fbsj-donation-matcher} \textbullet{} online demo (sample agencies only), \fillin{Streamlit link} \textbullet{} demo video, \fillin{link}. Edit access to the code is granted to FBSJ and both instructors: \fillin{GitHub usernames}.
+\noindent\textbf{Partner:} Food Bank of South Jersey (FBSJ), Food Sourcing team
+
+\noindent\textbf{Links:} code, \url{https://github.com/riyapawar/fbsj-donation-matcher}; online demo (sample agencies only), \fillin{Streamlit link}. Edit access to the code is granted to FBSJ and both instructors: \fillin{GitHub usernames}.
 
 %% ---------------------------------------------------------------- 1
 \section{Partner, problem, and impact}
@@ -67,7 +69,7 @@ The tool has four steps, and only the first uses AI. The ranking in steps 2 and 
 
 \textit{Data.} Agencies come from FBSJ's Partner Master export (schedules, refrigeration, pallet capacity, vehicles, dock and liftgate, households served, delivery zone, map location). Contact names, phones, emails and addresses are never loaded, and under FBSJ's data terms no agency data is sent to the AI. Without the Partner Master, the tool uses 28 made-up sample agencies, as the online demo does.
 
-\textit{Why AI fits, and where it doesn't.} Offers arrive as messy speech and text, which AI reads well. Choosing an agency involves trade-offs FBSJ needs to see and argue with, so that part stays plain rules and points. A phone view opens automatically for staff away from their desks.
+\textit{Why AI fits, and where it doesn't.} Offers arrive as messy speech and text, which AI reads well. Choosing an agency involves trade-offs FBSJ needs to see and argue with, so that part stays plain rules and points. The AI step is optional: the form can always be filled in by hand, so the tool keeps working with no API key, no cost, and nothing sent outside FBSJ, if the service is down or FBSJ decides not to use it. A phone view opens automatically for staff away from their desks.
 
 %% ---------------------------------------------------------------- 3
 \section{Maintenance and handoff}
@@ -227,8 +229,8 @@ On the 28 sample agencies: changing every weight at random by up to $\pm$50\% ke
 One-time setup on an FBSJ computer (needs Python 3.11 or newer from python.org, and someone comfortable with a command prompt):
 \begin{enumerate}
 \item Download the code from the GitHub link (\ui{Code} $\rightarrow$ \ui{Download ZIP}) and unzip it.
-\item In a command prompt in that folder: \texttt{python -m venv .venv}, then \texttt{.venv\textbackslash Scripts\textbackslash pip install -r requirements.txt}.
-\item Optional AI: copy \texttt{.env.example} to \texttt{.env} and paste the Anthropic API key after \texttt{ANTHROPIC\_API\_KEY=}. Never share or upload this file.
+\item In a command prompt in that folder: \texttt{python -m venv .venv}, then\newline \texttt{.venv\textbackslash Scripts\textbackslash pip install -r requirements.txt}.
+\item Optional AI: copy \texttt{.env.example} to \texttt{.env} and paste the Anthropic API key after\newline \texttt{ANTHROPIC\_API\_KEY=}. Never share or upload this file.
 \item Optional: save the Partner Master export as \texttt{data\textbackslash private\textbackslash partner\_master.xlsx} so it loads automatically.
 \end{enumerate}
 Every day: \texttt{.venv\textbackslash Scripts\textbackslash streamlit run app.py} opens the app in the browser. Phones on the same network can use the ``Network URL'' it prints.
